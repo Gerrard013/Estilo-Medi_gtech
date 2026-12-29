@@ -1,32 +1,38 @@
-# EMILLY S. CRISTINA — ESTHETIC EXPERT
-## G Tech Cinema Experience · v2.0.0
+# NATIVA SUCOS NATURAIS — primeira versão mobile-first
 
-Site oficial de estética desenvolvido para Emilly S. Cristina em Belém/PA.
+Projeto em desenvolvimento no branch `nativa-mobile-first`, separado do site original de Emilly Cristina.
 
-### O que foi implementado
-- Abertura cinematográfica com logomarca original, botão de pular, reprodução pelo rodapé e respeito à preferência de movimento reduzido.
-- Hero editorial, camadas em movimento, animações no scroll, três capítulos imersivos, transições e microinterações em botões.
-- Catálogo filtrável de **12 serviços reais**, detalhes acessíveis e link de agendamento contextualizado para o WhatsApp existente.
-- Galeria com **34 itens do acervo enviado** e visualização em lightbox com setas, captions e navegação por teclado.
-- Experiência interativa para explorar opções por interesse (não é diagnóstico nem aconselhamento clínico).
-- Formulário que monta mensagem ao WhatsApp com procedimento, dia de preferência, período e observação opcional, sem salvar dados e sem prometer disponibilidade.
-- Identidade preto, marfim e dourado; layout adaptativo; metadados SEO e BeautySalon JSON-LD; controles básicos de segurança HTTP.
+## Rodar localmente
+- Node.js 20+
+- `npm start`
+- Abrir http://localhost:8080
 
-### Rodar localmente
-`npm start` (Node 20+, porta 8080 ou PORT configurado pelo Railway).
+## Configuração necessária
+No Railway, configure as variáveis:
+- `NATIVA_WHATSAPP`: telefone comercial em formato internacional, somente números (ex.: 55 + DDD + número).
+- `NATIVA_INSTAGRAM`: URL pública do Instagram.
 
-### Destino
-GitHub `Gerrard013/Estilo-Medi_gtech`, branch `main` (nome técnico histórico — não aparece no site); Railway projeto `diligent-imagination`. URL oficial proposta: `https://emillyscristina-esthetic.up.railway.app/`.
+## Cardápio
+O arquivo `products.json` começa vazio propositalmente. Não foram inventados sabores, ingredientes ou preços. Cada produto pode ser cadastrado em JSON com:
+`id, name, category, description, price, image_url, active`.
+Exemplo estrutural (substituir por dados reais antes de publicar):
+`{"id":"sku-001","name":"NOME REAL","category":"CATEGORIA","description":"DESCRIÇÃO REAL","price":0,"image_url":"/assets/produto.webp","active":true}`
 
-### Avisos importantes
-- Autorização de uso das fotografias e acervo confirmada por Gerrard. A titular mantém responsabilidade pelas autorizações dos fotografados e textos de publicidade profissional.
-- Preços e horários não divulgados porque não foram fornecidos.
-- Nenhuma IA paga, automação de WhatsApp, banco de dados, analytics externo ou CRM está habilitado neste plano Essencial de R$129,99/mês.
-- Medir taxa de conversão requer uma ferramenta analítica e consentimentos adequados. Cliques não equivalem a agendamentos concluídos.
-- A data escolhida pelo visitante é uma preferência; a profissional confirma disponibilidade no WhatsApp.
-- Verificar dados públicos e imagens antes da apresentação final à cliente.
+## Escopo desta entrega
+- Abertura de marca cinematográfica e responsiva.
+- Página única com apresentação, cardápio integrado e contato.
+- Cardápio carregado a partir de endpoint JSON, inicialmente vazio.
+- Carrinho funcional no navegador, alteração de quantidades, subtotal e total.
+- Fechamento por WhatsApp com mensagem formatada, sem simular pagamento.
+- Layout mobile-first, acessibilidade básica e respeito a movimento reduzido.
 
-### Controle de versões
-- Branch `backup-estilo-medi-2026-11-10` contém último código antigo antes da remoção de arquivos.
-- Branch `backup-emilly-v1-2026-11-10` preserva o site Emilly v1.
-- Branch `emilly-premium-v2-preview` pode ser usada para revisão antes de publicação.
+## Ainda necessário antes de produção
+- Aplicar o arquivo oficial da logo fornecido pela marca em `/assets/logo-nativa.png` e substituir o lettering temporário.
+- Receber o catálogo real (nomes, ingredientes, tamanhos, preços e fotos).
+- Configurar WhatsApp e Instagram no Railway.
+- Construir e conectar autenticação administrativa, banco PostgreSQL e armazenamento de fotos. O painel administrativo ainda não está implementado nesta versão; não usar como sistema de produção de gestão.
+- Testar a versão implantada em iPhone e Android e validar o fluxo real com o número comercial.
+- Revisar imagens externas e substituir por fotografias próprias/licenciadas da Nativa.
+
+## Publicação
+Não publicar no domínio de produção nem substituir o site existente até a aprovação visual, configuração das credenciais e testes completos.

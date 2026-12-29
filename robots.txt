@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://emillyscristina-esthetic.up.railway.app/sitemap.xml
