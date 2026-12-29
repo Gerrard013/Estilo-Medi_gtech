@@ -12,7 +12,7 @@ const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATAB
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const security={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'self'; img-src 'self' data: https:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",'Cross-Origin-Opener-Policy':'same-origin'};
 const rate=new Map();
-let dbReady=!pool;
+let dbReady=false;
 function send(res,status,data,type='application/json; charset=utf-8',extra={}){res.writeHead(status,{...security,'Content-Type':type,'Cache-Control':'no-store',...extra});res.end(typeof data==='string'?data:JSON.stringify(data))}
 function cookie(res,token){const secure=process.env.NODE_ENV==='production'?'; Secure':'';res.setHeader('Set-Cookie','nativa_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200'+secure)}
 function clearCookie(res){const secure=process.env.NODE_ENV==='production'?'; Secure':'';res.setHeader('Set-Cookie','nativa_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+secure)}
