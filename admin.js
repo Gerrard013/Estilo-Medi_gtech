@@ -1,0 +1,18 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const login=$('#login-view'),dashboard=$('#dashboard'),form=$('#product-form'),list=$('#product-list');
+let items=[];
+async function api(url,options={}){const r=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'Não foi possível concluir.');return data}
+function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function showDashboard(){login.hidden=true;dashboard.hidden=false;loadProducts()}
+async function checkSession(){try{await api('/api/admin/me');showDashboard()}catch{login.hidden=false;dashboard.hidden=true}}
+$('#login-form').addEventListener('submit',async e=>{e.preventDefault();$('#login-error').textContent='';try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('#password').value})});$('#password').value='';showDashboard()}catch(err){$('#login-error').textContent=err.message}});
+$('#logout').onclick=async()=>{try{await api('/api/admin/logout',{method:'POST'})}finally{dashboard.hidden=true;login.hidden=false}};
+async function loadProducts(){try{items=await api('/api/admin/products');render()}catch(e){list.textContent=e.message}}
+function render(){list.replaceChildren();$('#product-count').textContent=items.length+' produtos cadastrados';if(!items.length){const p=document.createElement('p');p.textContent='Nenhum produto cadastrado. Use “Novo produto” para inserir o cardápio confirmado pela Clara.';list.append(p)}items.forEach(p=>{const row=document.createElement('article');row.className='product-row';const info=document.createElement('div'),h=document.createElement('h3'),d=document.createElement('p');h.textContent=p.name;d.textContent=p.category+' · R$ '+Number(p.price).toFixed(2).replace('.',',')+' · '+(p.active?'Visível':'Pausado');info.append(h,d);const actions=document.createElement('div');actions.className='row-actions';const edit=document.createElement('button');edit.textContent='EDITAR';edit.onclick=()=>editProduct(p);const del=document.createElement('button');del.textContent='EXCLUIR';del.onclick=()=>deleteProduct(p);actions.append(edit,del);row.append(info,actions);list.append(row)})}
+function editProduct(p){$('#form-title').textContent='Editar produto';$('#product-id').value=p.id;$('#name').value=p.name;$('#category').value=p.category;$('#price').value=p.price;$('#description').value=p.description;$('#image-url').value=p.image_url||'';$('#active').checked=p.active;form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'start'})}
+$('#new-product').onclick=()=>{form.reset();$('#product-id').value='';$('#form-title').textContent='Novo produto';$('#active').checked=true;$('#form-error').textContent='';form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'start'})};
+$('#cancel-edit').onclick=()=>form.hidden=true;
+form.addEventListener('submit',async e=>{e.preventDefault();$('#form-error').textContent='';const id=$('#product-id').value;const item={name:$('#name').value,category:$('#category').value,price:Number($('#price').value),description:$('#description').value,image_url:$('#image-url').value,active:$('#active').checked};try{await api(id?'/api/admin/products/'+id:'/api/admin/products',{method:id?'PATCH':'POST',body:JSON.stringify(item)});form.hidden=true;await loadProducts();toast('Produto salvo.')}catch(err){$('#form-error').textContent=err.message}});
+async function deleteProduct(p){if(!confirm('Excluir “'+p.name+'”?'))return;try{await api('/api/admin/products/'+p.id,{method:'DELETE'});await loadProducts();toast('Produto excluído.')}catch(e){toast(e.message)}}
+checkSession();

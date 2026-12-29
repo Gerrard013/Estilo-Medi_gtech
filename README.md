@@ -1,38 +1,31 @@
-# NATIVA SUCOS NATURAIS — primeira versão mobile-first
+# Nativa's Sucos — mobile-first
 
-Projeto em desenvolvimento no branch `nativa-mobile-first`, separado do site original de Emilly Cristina.
+Branch isolada: `nativa-mobile-first`. A branch principal e o site original não são substituídos por esta implementação.
 
-## Rodar localmente
-- Node.js 20+
-- `npm start`
-- Abrir http://localhost:8080
+## Funcionalidades
+- Loja mobile-first, catálogo conectado ao PostgreSQL e carrinho no navegador.
+- Pedido montado e enviado ao WhatsApp para confirmação; não processa pagamento.
+- Painel administrativo em `/admin`, responsivo, com login por senha, cadastro/edição/ativação/exclusão de produtos.
+- Sessão assinada HMAC, cookie HttpOnly/SameSite=Strict, limitação básica de tentativas e consultas SQL parametrizadas.
+- Endpoint de saúde `/health`.
 
-## Configuração necessária
-No Railway, configure as variáveis:
-- `NATIVA_WHATSAPP`: telefone comercial em formato internacional, somente números (ex.: 55 + DDD + número).
-- `NATIVA_INSTAGRAM`: URL pública do Instagram.
+## Requisitos de produção (Railway)
+1. Criar/associar PostgreSQL ao serviço e disponibilizar `DATABASE_URL`.
+2. Configurar `SESSION_SECRET` com pelo menos 32 caracteres aleatórios.
+3. Configurar `ADMIN_PASSWORD` com pelo menos 12 caracteres, exclusiva e forte.
+4. Configurar `NATIVA_WHATSAPP` com telefone comercial internacional apenas dígitos (55 + DDD + número).
+5. Configurar `NATIVA_INSTAGRAM` com URL pública.
+6. Deploy usa `npm start`; Node.js >=20. O schema é criado automaticamente na inicialização.
 
-## Cardápio
-O arquivo `products.json` começa vazio propositalmente. Não foram inventados sabores, ingredientes ou preços. Cada produto pode ser cadastrado em JSON com:
-`id, name, category, description, price, image_url, active`.
-Exemplo estrutural (substituir por dados reais antes de publicar):
-`{"id":"sku-001","name":"NOME REAL","category":"CATEGORIA","description":"DESCRIÇÃO REAL","price":0,"image_url":"/assets/produto.webp","active":true}`
+## Painel
+Acessar `/admin` e entrar com `ADMIN_PASSWORD`. Clara pode cadastrar apenas os produtos, preços, descrições e imagens reais que aprovar. O painel não possui upload de arquivo: aceita URL HTTPS ou caminho local de imagem.
 
-## Escopo desta entrega
-- Abertura de marca cinematográfica e responsiva.
-- Página única com apresentação, cardápio integrado e contato.
-- Cardápio carregado a partir de endpoint JSON, inicialmente vazio.
-- Carrinho funcional no navegador, alteração de quantidades, subtotal e total.
-- Fechamento por WhatsApp com mensagem formatada, sem simular pagamento.
-- Layout mobile-first, acessibilidade básica e respeito a movimento reduzido.
+## Antes de abrir ao público
+- Substituir o lettering temporário pela logo oficial aprovada e adicionar fotografias próprias/licenciadas.
+- Cadastrar o cardápio real com ingredientes, tamanhos e preços confirmados pela Clara.
+- Configurar todas as variáveis de ambiente e confirmar domínio.
+- Testar em iOS/Android, pedidos, disponibilidade, acessibilidade, segurança e restauração do banco.
+- Revisar texto legal/privacidade e operação de entrega/retirada.
 
-## Ainda necessário antes de produção
-- Aplicar o arquivo oficial da logo fornecido pela marca em `/assets/logo-nativa.png` e substituir o lettering temporário.
-- Receber o catálogo real (nomes, ingredientes, tamanhos, preços e fotos).
-- Configurar WhatsApp e Instagram no Railway.
-- Construir e conectar autenticação administrativa, banco PostgreSQL e armazenamento de fotos. O painel administrativo ainda não está implementado nesta versão; não usar como sistema de produção de gestão.
-- Testar a versão implantada em iPhone e Android e validar o fluxo real com o número comercial.
-- Revisar imagens externas e substituir por fotografias próprias/licenciadas da Nativa.
-
-## Publicação
-Não publicar no domínio de produção nem substituir o site existente até a aprovação visual, configuração das credenciais e testes completos.
+## Segurança e limites
+Não commitar .env, credenciais, dados de clientes ou segredos. Esta versão não salva pedidos nem dados pessoais no banco, não cobra online e não calcula taxa/prazo de entrega. O checkout encaminha o resumo pelo WhatsApp para confirmação humana. Não publicar antes de preencher os dados oficiais e validar o deploy.
