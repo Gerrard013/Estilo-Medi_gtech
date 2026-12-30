@@ -85,7 +85,7 @@ function catalog(){
  }
  $('#search').oninput=$('#category').onchange=filter;filter()
 }
-const terms='<div class="notice">A partir de 3 unidades, o frete é grátis em todas as regiões atendidas.</div><p>Para 1 ou 2 unidades</p><p>Belém e Ananindeua · R$ 15<br>Marituba e Icoaraci · R$ 20</p><h3>Atacado para revenda</h3><p>15 a 19 unidades · R$ 12 cada<br>20 ou mais · R$ 11 cada</p><p>Os sabores podem variar. O preço vale para todas as unidades da sacola.</p>'
+const terms='<div class="notice">A partir de 3 unidades, o frete é grátis em todas as regiões atendidas.</div><p>Para 1 ou 2 unidades</p><p>Belém e Ananindeua · R$ 15<br>Marituba e Icoaraci · R$ 20</p><h3>Atacado para revenda</h3><p>15 a 19 unidades · R$ 12 cada<br>20 ou mais · R$ 11 cada</p><p>Os sabores podem variar. Misturas de dois sabores na mesma garrafa têm preço sob consulta.</p>'
 function customize(p,mixed){
  const partners=items.filter(x=>x.id!==p.id&&x.active)
  const suggested={n3:'n5',n5:'n3',n2:'n12',n12:'n2'}
@@ -122,7 +122,7 @@ function customize(p,mixed){
  }
 }
 function incentive(q){
- return q.tier?'Atacado aplicado · '+money(q.tier)+' por unidade':q.count>=3?'Frete grátis nas regiões atendidas':'Falta'+(q.count===1?'m 2 unidades':' 1 unidade')+' para o frete grátis'
+ return q.pending&&q.count>=3?'Frete grátis · Mistura sob consulta':q.tier?'Atacado aplicado · '+money(q.tier)+' por unidade':q.count>=3?'Frete grátis nas regiões atendidas':'Falta'+(q.count===1?'m 2 unidades':' 1 unidade')+' para o frete grátis'
 }
 function basket(){
  if(!cart.length){modal('Sua sacola','<p>Escolha um sabor para começar.</p>'+contact()+'<button id="browse">Ver sabores</button>');$('#browse').onclick=catalog;return}
@@ -174,7 +174,7 @@ function checkoutForm(){
   const q=quote(items,cart,delivery,f.elements.zone.value)
   const fee=q.fee===null?'Selecione a região':q.fee?money(q.fee):'Grátis'
   const below=!q.pending&&q.subtotal<config.minimum
-  $('#total').innerHTML=(q.tier?'Atacado · '+money(q.tier)+' cada<br>':'')+(q.pending?'Mistura sob consulta':'Subtotal · '+money(q.subtotal))+(delivery?'<br>Frete · '+fee:'')+(q.total!==null?'<br><strong>Total · '+money(q.total)+'</strong>':'')+(below?'<br>Mínimo '+money(config.minimum):'')
+  $('#total').innerHTML=(q.tier&&!q.pending?'Atacado · '+money(q.tier)+' cada<br>':'')+(q.pending?'Mistura sob consulta':'Subtotal · '+money(q.subtotal))+(delivery?'<br>Frete · '+fee:'')+(q.total!==null?'<br><strong>Total · '+money(q.total)+'</strong>':'')+(below?'<br>Mínimo '+money(config.minimum):'')
   btn.textContent=q.pending?'Pedir orçamento no WhatsApp':'Registrar e abrir WhatsApp'
   btn.disabled=below||!f.elements.mode.value
   return q

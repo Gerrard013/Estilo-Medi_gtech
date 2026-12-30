@@ -69,4 +69,5 @@ test('frete, atacado, endereços e preços rejeitados',()=>{
  assert.throws(()=>quote(menu,[{...line(0,1),price:1}],false))
  assert.throws(()=>quote(menu,[{...line(0,1),mix:menu[0].id}],false))
  assert.equal(quote(menu,[{...line(1,2),mix:menu[6].id}],true,'Belém').pending,true)
+ for(const n of [15,20])assert.equal(quote(menu,[{...line(1,n),mix:menu[6].id}],true,"Belém").total,null)
 })
