@@ -24,5 +24,5 @@ const extras=[
 const premium=[6,5,1,12,0,14,15]
 module.exports=[1,5,9,8,6,12,3,7,4,0,11,13,2,14,15].map((i,rank)=>{
  const p=base.concat(extras)[i],special=premium.includes(i)
- return {...p,rank,category:special?'Premium':'Tradicionais',active:true,ingredients:'',options:[{volume:'Unidade',price:special?1500:1400}]}
+ return {...p,rank,category:special?'Premium':'Tradicionais',active:true,ingredients:'',options:[{volume:'1 L',price:special?1500:1400}]}
 })

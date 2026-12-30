@@ -212,14 +212,22 @@ function rollout(s){
  for(const p of existing)if(!products.some(x=>x.id===p.id))products.push(p.id==='n10'?{...p,archived:true,active:false}:p)
  return {...s,products,menuV2:true,settings:{minimum:0,pickup:false,...s.settings,delivery:true}}
 }
+function confirmLiters(store){
+ if(store.menuV3)return store
+ const products=store.products.map(p=>{
+  if(!demo.some(d=>d.id===p.id)||p.options.some(o=>o.volume==='1 L'))return p
+  return {...p,options:p.options.map(o=>o.volume==='Unidade'?{...o,volume:'1 L'}:o)}
+ })
+ return {...store,products,menuV3:true}
+}
 async function installMenu(){
  const db=await pool.connect()
  try{
   await db.query('BEGIN')
   const s=(await db.query("SELECT data FROM ne_store WHERE slug='nativa' FOR UPDATE")).rows[0].data
-  if(!s.menuV2){
-   await db.query("UPDATE ne_store SET data=$1 WHERE slug='nativa'",[rollout(s)])
-   await db.query("INSERT INTO ne_audit(actor,action,slug,detail) VALUES ('G Tech','menuV2','nativa','Catálogo e entrega regional')")
+  if(!s.menuV3){
+   await db.query("UPDATE ne_store SET data=$1 WHERE slug='nativa'",[confirmLiters(rollout(s))])
+   await db.query("INSERT INTO ne_audit(actor,action,slug,detail) VALUES ('G Tech','menuV3','nativa','Garrafas de 1 L e misturas de dois sabores')")
   }
   await db.query('COMMIT')
  }catch(e){await db.query('ROLLBACK');throw e}finally{db.release()}
@@ -236,4 +244,4 @@ async function start(){
  server.listen(PORT,'0.0.0.0')
 }
 if(require.main===module)start().catch(e=>{console.error('startup',e.code||e.name);process.exit(1)})
-module.exports=server;server.rollout=rollout
+module.exports=server;server.rollout=rollout;server.confirmLiters=confirmLiters

@@ -18,6 +18,11 @@ test('catálogo, comercial, pedido, empresas, auditoria e permissões',async t=>
  const b={items:[{id:p.id,qty:2,price:500,volume:'teste'}],total:2500,mode:'Entrega',name:'Teste',phone:'00000000000',zone:'Belém',street:'Teste',number:'1',district:'Teste'}
  await call('settings',{delivery:true,fee:100,minimum:0,whatsapp:'00000000000'},a)
  assert.equal((await call('shop')).settings.whatsapp,'5500000000000')
+ const mix={...b,items:[{...line(2,1),mix:menu[3].id}],total:3000}
+ await call('order',{...mix,total:2900},'',400)
+ const text=decodeURIComponent((await call('order',mix)).url)
+ assert.match(text,/Caju \+ Graviola · 1 L · R[$] 15,00/)
+ assert.match(text,/Total: R[$] 30,00/)
  await call('order',b,'',400)
  Object.assign(p,{active:true,ingredients:'teste',options:[{volume:'teste',price:500}]})
  await call('product',p,a)
@@ -68,6 +73,19 @@ test('frete, atacado, endereços e preços rejeitados',()=>{
  }
  assert.throws(()=>quote(menu,[{...line(0,1),price:1}],false))
  assert.throws(()=>quote(menu,[{...line(0,1),mix:menu[0].id}],false))
- assert.equal(quote(menu,[{...line(1,2),mix:menu[6].id}],true,'Belém').pending,true)
- for(const n of [15,20])assert.equal(quote(menu,[{...line(1,n),mix:menu[6].id}],true,"Belém").total,null)
+ for(const n of [1,2,3,14,15,19,20]){
+  const q=quote(menu,[{...line(2,n),mix:menu[3].id}],true,'Belém')
+  assert.equal(q.total,n*(n>=20?1100:n>=15?1200:1500)+(n>=3?0:1500))
+  assert.equal(q.items[0].name,'Caju + Graviola')
+  assert.equal(q.items[0].volume,'1 L')
+ }
+ assert.equal(quote(menu,[line(2,1),{...line(2,2),mix:menu[3].id}],true,'Marituba').total,4400)
+})
+test('migração de volume sem alterar estoque, preço ou produtos personalizados',()=>{
+ assert.ok(menu.every(p=>p.options[0].volume==='1 L'))
+ const old={menuV2:true,products:[{id:'n1',options:[{volume:'Unidade',price:1500}]},{id:'custom',options:[{volume:'Unidade',price:2000}]}]}
+ const result=server.confirmLiters(old)
+ assert.deepEqual(result.products[0].options,[{volume:'1 L',price:1500}])
+ assert.deepEqual(result.products[1],old.products[1])
+ assert.equal(server.confirmLiters(result),result)
 })

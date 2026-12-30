@@ -47,7 +47,7 @@ function modal(title,body){
 }
 function contact(flavor=''){
  if(!config.whatsapp)return ''
- const message=flavor?'Olá, Nativa! Gostaria de saber se o suco de '+flavor+' está disponível. Quais são os volumes e preços?':'Olá, Nativa! Gostaria de saber mais sobre os sabores e como fazer um pedido.'
+ const message=flavor?'Olá, Nativa! Gostaria de saber se o suco de '+flavor+' está disponível.':'Olá, Nativa! Gostaria de saber mais sobre os sabores e como fazer um pedido.'
  return '<a class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+config.whatsapp+'?text='+encodeURIComponent(message)+'"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21l1.4-5A9.5 9.5 0 1 1 8 19.8Z"/><path fill="currentColor" stroke="none" d="M8 6.8q-2 1.6-.5 4.5t5 4.7q3.9 1.7 4.8-1.3l.1-.9-3-1.5-1.4 1.5q-2.4-1.2-3.2-3.2l1.1-1.3-1.2-2.8z"/></svg>Chamar no WhatsApp</a>'
 }
 function show(i){
@@ -66,7 +66,7 @@ function show(i){
  <h1 class="${p.name.length>11?'long':''}">${esc(p.name)}</h1>
  <p>${esc(p.description)}</p>
  ${p.ingredients?'<details><summary>Ingredientes</summary>'+esc(p.ingredients)+'</details>':''}
- <div class="offer"><strong>${money(option.price)}</strong> / ${esc(option.volume.toLowerCase())}</div>
+ <div class="offer"><strong>${money(option.price)}</strong> / ${esc(option.volume)}</div>
  <button class="terms">Frete grátis a partir de 3 · Ver atacado ↗</button>
  <div class="row"><button class="primary" id="choose">${ready?'Adicionar à sacola　＋':'Explorar sabores　↗'}</button><button class="round" aria-label="Compartilhar" id="share"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V2M6 8l6-6 6 6M4 12v9h16v-9"/></svg></button></div>
  <div class="actions">${ready?'<button id="mix">Misturar sabores</button>':''}${contact(p.name)}</div>
@@ -80,20 +80,20 @@ function catalog(){
  modal('Nossos sabores','<input id="search" type="search" placeholder="Buscar sabor" aria-label="Buscar sabor"><select aria-label="Categoria" id="category"><option value="">Todas as categorias</option>'+[...new Set(items.map(x=>x.category))].map(c=>'<option>'+esc(c)+'</option>').join('')+'</select><div id="list"></div>')
  const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  function filter(){
-  $('#list').innerHTML=items.map((x,i)=>(!$('#category').value||x.category===$('#category').value)&&norm(x.name).includes(norm($('#search').value))?'<button data-i="'+i+'">'+photo(x)+esc(x.name)+(x.active?' · '+money(x.options[0].price):' · Prévia')+'</button>':'').join('')||'Nenhum sabor encontrado.'
+  $('#list').innerHTML=items.map((x,i)=>(!$('#category').value||x.category===$('#category').value)&&norm(x.name).includes(norm($('#search').value))?'<button data-i="'+i+'">'+photo(x)+esc(x.name)+(x.active?' · '+money(x.options[0].price)+' / '+esc(x.options[0].volume):' · Prévia')+'</button>':'').join('')||'Nenhum sabor encontrado.'
   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{dialog.close();show(+b.dataset.i);scrollTo(0,0)})
  }
  $('#search').oninput=$('#category').onchange=filter;filter()
 }
-const terms='<div class="notice">A partir de 3 unidades, o frete é grátis em todas as regiões atendidas.</div><p>Para 1 ou 2 unidades</p><p>Belém e Ananindeua · R$ 15<br>Marituba e Icoaraci · R$ 20</p><h3>Atacado para revenda</h3><p>15 a 19 unidades · R$ 12 cada<br>20 ou mais · R$ 11 cada</p><p>Os sabores podem variar. Misturas de dois sabores na mesma garrafa têm preço sob consulta.</p>'
+const terms='<div class="notice">A partir de 3 unidades, o frete é grátis em todas as regiões atendidas.</div><p>Para 1 ou 2 unidades</p><p>Belém e Ananindeua · R$ 15<br>Marituba e Icoaraci · R$ 20</p><h3>Atacado para revenda</h3><p>15 a 19 unidades · R$ 12 cada<br>20 ou mais · R$ 11 cada</p><p>Os sabores podem variar. A mistura de dois sabores custa R$ 15 por garrafa de 1 L no varejo. No atacado, também vale o desconto por quantidade.</p>'
 function customize(p,mixed){
  const partners=items.filter(x=>x.id!==p.id&&x.active)
  const suggested={n3:'n5',n5:'n3',n2:'n12',n12:'n2'}
  modal(mixed?'Misture dois sabores':esc(p.name),`
- <div class="summary">${photo(p)}<div><strong>${esc(p.name)}</strong><br>${mixed?'Uma garrafa com dois sabores':esc(p.category)}</div></div>
+ <div class="summary">${photo(p)}<div><strong>${esc(p.name)}</strong><br>${mixed?'Dois sabores · 1 L · R$ 15':esc(p.category)}</div></div>
  <form id="selection">
  <label>${mixed?'Segundo sabor':'Combinação'}<select name="mix">${mixed?'<option value="" disabled selected>Escolha outro sabor</option>':'<option value="">Só '+esc(p.name)+'</option>'}${partners.map(x=>'<option value="'+x.id+'" '+(mixed&&suggested[p.id]===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')}</select></label>
- <label>Opção<select name="volume">${p.options.map((o,i)=>'<option value="'+i+'">'+esc(o.volume)+'</option>').join('')}</select></label>
+ <label>Volume<select name="volume">${p.options.map((o,i)=>'<option value="'+i+'">'+esc(o.volume)+'</option>').join('')}</select></label>
  <label>Quantidade<input required type="number" name="qty" value="1" min="1" max="99" inputmode="numeric"></label>
  <div id="estimate" class="notice" aria-live="polite"></div>
  <button class="wide">Adicionar à sacola</button></form>`)
@@ -108,7 +108,7 @@ function customize(p,mixed){
   if(mixed&&!x.mix){$('#estimate').textContent='Escolha o segundo sabor.';return}
   try{
    const q=quote(items,[...cart,x],true,'')
-   $('#estimate').textContent=q.pending?'Mistura sob consulta. A Nativa confirma o valor pelo WhatsApp antes do pedido.':'Nesta seleção · '+money(q.items.at(-1).price*x.qty)+(q.tier?' com preço de atacado':'')
+   $('#estimate').textContent='Nesta seleção · '+money(q.items.at(-1).price*x.qty)+(q.tier?' com preço de atacado':'')
   }catch(e){$('#estimate').textContent=e.message}
  }
  f.oninput=preview;preview()
@@ -122,7 +122,7 @@ function customize(p,mixed){
  }
 }
 function incentive(q){
- return q.pending&&q.count>=3?'Frete grátis · Mistura sob consulta':q.tier?'Atacado aplicado · '+money(q.tier)+' por unidade':q.count>=3?'Frete grátis nas regiões atendidas':'Falta'+(q.count===1?'m 2 unidades':' 1 unidade')+' para o frete grátis'
+ return q.tier?'Atacado aplicado · '+money(q.tier)+' por unidade':q.count>=3?'Frete grátis nas regiões atendidas':'Falta'+(q.count===1?'m 2 unidades':' 1 unidade')+' para o frete grátis'
 }
 function basket(){
  if(!cart.length){modal('Sua sacola','<p>Escolha um sabor para começar.</p>'+contact()+'<button id="browse">Ver sabores</button>');$('#browse').onclick=catalog;return}
@@ -134,7 +134,7 @@ function basket(){
  <button aria-label="Aumentar" data-plus="${i}">+</button>
  <b>${x.price?money(x.price*x.qty):'A consultar'}</b></div>
  <button class="plain" data-del="${i}">Remover</button></div>`).join('')+`
- <p>${q.count} un. · ${q.pending?'Mistura sob consulta':'Subtotal '+money(q.subtotal)}</p>
+ <p>${q.count} un. · ${'Subtotal '+money(q.subtotal)}</p>
  <button id="more" class="plain">＋ Escolher mais sabores</button>
  <button id="proceed" class="wide">Informar endereço →</button>
  <details><summary>Entrega e preço de atacado</summary>${terms}</details>`)
@@ -173,9 +173,9 @@ function checkoutForm(){
   $('#address').hidden=$('#address').disabled=!delivery
   const q=quote(items,cart,delivery,f.elements.zone.value)
   const fee=q.fee===null?'Selecione a região':q.fee?money(q.fee):'Grátis'
-  const below=!q.pending&&q.subtotal<config.minimum
-  $('#total').innerHTML=(q.tier&&!q.pending?'Atacado · '+money(q.tier)+' cada<br>':'')+(q.pending?'Mistura sob consulta':'Subtotal · '+money(q.subtotal))+(delivery?'<br>Frete · '+fee:'')+(q.total!==null?'<br><strong>Total · '+money(q.total)+'</strong>':'')+(below?'<br>Mínimo '+money(config.minimum):'')
-  btn.textContent=q.pending?'Pedir orçamento no WhatsApp':'Registrar e abrir WhatsApp'
+  const below=q.subtotal<config.minimum
+  $('#total').innerHTML=(q.tier?'Atacado · '+money(q.tier)+' cada<br>':'')+('Subtotal · '+money(q.subtotal))+(delivery?'<br>Frete · '+fee:'')+(q.total!==null?'<br><strong>Total · '+money(q.total)+'</strong>':'')+(below?'<br>Mínimo '+money(config.minimum):'')
+  btn.textContent='Registrar e abrir WhatsApp'
   btn.disabled=below||!f.elements.mode.value
   return q
  }
@@ -185,10 +185,6 @@ function checkoutForm(){
   const q=calc(),d=data(f)
   if(btn.disabled||!f.reportValidity())return
   if(!/^\d{10,13}$/.test(d.phone.replace(/\D/g,'')))return alert('Confira o telefone com DDD.')
-  if(q.pending){
-   const msg=['Olá, Nativa! Quero um orçamento para',...q.items.map(x=>x.qty+' × '+x.name+' · '+x.volume),d.mode,d.zone,d.district,d.street,d.number,d.extra,d.notes,d.name,d.phone].filter(Boolean).join('\n')
-   location.assign('https://wa.me/'+config.whatsapp+'?text='+encodeURIComponent(msg));return
-  }
   btn.disabled=true
   try{
    const r=await api('order',{...d,items:cart,total:q.total})
@@ -209,7 +205,7 @@ api('shop').then(s=>{
  items=s.products.sort((a,b)=>a.rank-b.rank);config=s.settings
  if(!items.length)$('article').textContent='Coleção em atualização'
  show(Math.max(0,items.findIndex(p=>'#'+p.id===location.hash)))
- cart=cart.filter(x=>(!x.mix||items.some(p=>p.id===x.mix&&p.active))&&items.some(p=>p.active&&p.id===x.id&&p.options.some(o=>o.volume===x.volume&&o.price===x.price)));save()
+ cart=cart.map(x=>x.volume==='Unidade'&&items.some(p=>p.id===x.id&&p.options.some(o=>o.volume==='1 L'&&o.price===x.price))?{...x,volume:'1 L'}:x).filter(x=>(!x.mix||items.some(p=>p.id===x.mix&&p.active))&&items.some(p=>p.active&&p.id===x.id&&p.options.some(o=>o.volume===x.volume&&o.price===x.price)));save()
  $('footer').innerHTML=[config.message,config.address,config.hours].filter(Boolean).map(esc).join(' · ')+contact()+(config.instagram?' <a href="https://instagram.com/'+config.instagram+'">Instagram</a>':'')+'<span>Nativa Sucos Naturais · G Tech Innovation &amp; Solutions</span>'
  api('visit').catch(()=>{})
 }).catch(e=>$('article').textContent=e.message)
