@@ -1,93 +1,211 @@
-'use strict';
-/** Emilly S. Cristina — Esthetic Expert | G Tech Cinema Experience v2.0.0 */
-const WHATSAPP = '5591989478306';
-const IG = 'https://www.instagram.com/emillyscristina_estheticexpert/';
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PROCEDURES = [
- {name:'Limpeza de pele',category:'facial',short:'Um cuidado dedicado à pele e à sua rotina de autocuidado.',image:'facial-em-destaque.webp',advice:'Solicite orientações sobre avaliação, etapas, contraindicações e cuidados posteriores.'},
- {name:'Limpeza de pele com dermaplaning',category:'facial',short:'Uma opção de cuidado facial que combina técnicas.',image:'facial-em-destaque.webp',advice:'Confirme com a Emilly as indicações e os cuidados apropriados para a sua pele.'},
- {name:'Hydra Gloss',category:'facial',short:'Um ritual de cuidado labial.',image:'hydra-em-destaque.webp',advice:'Pergunte sobre as etapas, recomendações e expectativas adequadas para o seu caso.'},
- {name:'Clareamento com peeling',category:'facial',short:'Procedimento estético para áreas a consultar.',image:'resultados-em-destaque.webp',advice:'A região, o protocolo e a adequação precisam ser definidos pela profissional.'},
- {name:'Drenagem linfática',category:'corporal',short:'Uma das opções de cuidado corporal disponíveis.',image:'corporal-em-destaque.webp',advice:'A profissional poderá informar indicações, contraindicações e orientações específicas.'},
- {name:'Massagem relaxante',category:'corporal',short:'Um convite para desacelerar e reservar um tempo para você.',image:'ritual-corporal.webp',advice:'Consulte o formato do atendimento e esclareça dúvidas antes de agendar.'},
- {name:'Massagem com ventosaterapia',category:'corporal',short:'Técnica de massagem disponível no catálogo.',image:'atendimento.webp',advice:'Pergunte sobre a técnica, adequação e cuidados pertinentes.'},
- {name:'Massagem relaxante com pedras quentes',category:'corporal',short:'Massagem com uso de pedras quentes.',image:'corporal-em-destaque.webp',advice:'Confirme disponibilidade e recomendações para o seu atendimento.'},
- {name:'Depilação a cera',category:'corporal',short:'Regiões atendidas sob consulta.',image:'clinica-experiencia.webp',advice:'Informe a área de interesse no WhatsApp para consultar valores e cuidados.'},
- {name:'Cílios tufinho',category:'olhar',short:'Realce do olhar com uma proposta personalizada.',image:'sobrancelhas.webp',advice:'Converse sobre acabamento, manutenção e cuidados necessários.'},
- {name:'Brow Lamination',category:'olhar',short:'Procedimento para valorização estética das sobrancelhas.',image:'olhar-em-destaque.webp',advice:'Consulte a profissional sobre o efeito, indicações e cuidados posteriores.'},
- {name:'Design de sobrancelhas com henna',category:'olhar',short:'Detalhes que valorizam a expressão do olhar.',image:'sobrancelhas.webp',advice:'Converse sobre formato, cor, estilo e os cuidados do procedimento.'}
-];
-const GALLERY = [
- ['abertura','Logomarca oficial da Emilly S. Cristina'],
- ['foto01','Conteúdo do Instagram oficial'],['foto02','Contato e informações do perfil'],
- ['foto03','Cuidados: peeling'],['foto04','Informações sobre procedimentos'],['foto05','Cuidados com a pele'],['foto06','Cuidados personalizados'],['foto07','Informações sobre resultados'],['foto08','Conteúdo sobre cílios'],['foto09','Catálogo de serviços'],['foto10','Informações de pagamento'],
- ['foto11','Registro de tratamento de pele'],['foto12','Hydra Gloss'],['foto13','Cuidado corporal'],['foto14','Bastidores do atendimento'],['foto15','Registro de procedimento facial'],['foto16','Equipamentos em atendimento'],['foto17','Registro de sobrancelhas'],['foto18','Agenda e bastidores'],['foto19','Registro de depilação'],['foto20','Registro comparativo compartilhado'],['foto21','Conteúdo de tratamento estético'],['foto22','Catálogo oficial de procedimentos'],['foto23','Bastidores de atendimento'],['foto24','Registro comparativo compartilhado'],['foto25','Registro de cuidados faciais'],['foto26','Bastidores de procedimento facial'],['foto27','Agenda de atendimentos'],['foto28','Registro comparativo compartilhado'],['foto29','Registro de beleza do olhar'],['foto30','Registro de design de sobrancelhas'],['foto31','Detalhes de sobrancelhas'],['foto32','Detalhes de Hydra Gloss'],['foto33','Retrato do acervo da profissional']
-].map(([key,caption])=>({key,caption,src:`/assets/acervo/${key}.webp`}));
-const $ = (q,scope=document)=>scope.querySelector(q);
-const $$ = (q,scope=document)=>Array.from(scope.querySelectorAll(q));
-const whatsapp=(message)=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
-function linkTracked(a,origin){a.href=whatsapp(`Olá, Emilly! Vim pelo site e gostaria de conhecer melhor ${origin}. Poderia me informar o valor e os horários disponíveis?`);a.dataset.wa=origin;a.target='_blank';a.rel='noopener noreferrer';}
-function openModal(dialog){if(!dialog)return;try{dialog.showModal();document.body.classList.add('modal-open')}catch(e){console.error('Não foi possível abrir',e)}}
-function closeModal(dialog){if(dialog?.open)dialog.close();if(!$$('dialog[open]').length)document.body.classList.remove('modal-open')}
-$$('[data-close-modal]').forEach(button=>button.addEventListener('click',()=>closeModal(button.closest('dialog'))));
-$$('dialog').forEach(dialog=>{dialog.addEventListener('click',event=>{if(event.target===dialog)closeModal(dialog)});dialog.addEventListener('close',()=>{if(!$$('dialog[open]').length)document.body.classList.remove('modal-open')})});
-
-// Intro: cinema on first visit to page within a browser session, accessible skip and replay.
-const intro=$('#cinema');const skip=$('#skip-intro');let introTimer=null;let introClosed=false;
-function endIntro(){if(!intro||introClosed)return;introClosed=true;clearTimeout(introTimer);intro.classList.add('is-exiting');document.body.classList.add('is-ready');try{sessionStorage.setItem('emilly-intro-seen-v2','1')}catch{}setTimeout(()=>{intro.hidden=true;intro.setAttribute('aria-hidden','true')},950)}
-function startIntro(force=false){if(!intro)return;introClosed=false;clearTimeout(introTimer);intro.hidden=false;intro.removeAttribute('aria-hidden');intro.classList.remove('is-exiting');document.body.classList.remove('is-ready');if(reduced){endIntro();return}introTimer=setTimeout(endIntro,3900);if(force)skip?.focus({preventScroll:true})}
-let alreadySeen=false;try{alreadySeen=sessionStorage.getItem('emilly-intro-seen-v2')==='1'}catch{}
-if(alreadySeen||reduced){intro.hidden=true;intro.setAttribute('aria-hidden','true');document.body.classList.add('is-ready');introClosed=true}else startIntro();
-skip?.addEventListener('click',endIntro);
-$('#replay-intro')?.addEventListener('click',()=>{window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});startIntro(true)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!introClosed)endIntro()});
-
-// Menus & scroll progress
-const nav=$('#main-nav'),menu=$('#menu-button'),header=$('.header'),progress=$('#progress');
-function closeMenu(){nav?.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');menu?.setAttribute('aria-label','Abrir menu');document.body.classList.remove('menu-open')}
-menu?.addEventListener('click',()=>{const opened=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opened);menu.setAttribute('aria-expanded',String(opened));menu.setAttribute('aria-label',opened?'Fechar menu':'Abrir menu');document.body.classList.toggle('menu-open',opened)});
-$$('#main-nav a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-let frame=null;
-function scrollEffects(){frame=null;const y=window.scrollY;header?.classList.toggle('is-scrolled',y>28);if(progress){const extent=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);progress.style.width=`${Math.max(0,Math.min(100,y/extent*100))}%`}if(reduced||window.innerWidth<700)return;
- $$('[data-float]').forEach(el=>{const rect=el.closest('[data-parallax-root]').getBoundingClientRect();const p=Math.max(-1,Math.min(1,((window.innerHeight/2)-(rect.top+rect.height/2))/window.innerHeight));el.style.transform=`translate3d(0, ${p*Number(el.dataset.float||0)}px,0)`});
- $$('.scene[data-depth]').forEach(el=>{const rect=el.getBoundingClientRect();if(rect.bottom>0&&rect.top<innerHeight){const offset=(rect.top-innerHeight*.5)*Number(el.dataset.depth);el.style.setProperty('--depth-offset',`${offset.toFixed(1)}px`)}})
+const intro=$('#intro'),dialog=$('dialog'),bag=$('#bag'),stage=$('#stage')
+let timer,items=[],config={},index=0,cart=JSON.parse(localStorage.nativa||'[]'),draft={}
+const ambience=$('#ambience'),sound=$('#sound')
+let began=0,attempt=0
+function labelSound(on){
+ sound.setAttribute('aria-pressed',String(on))
+ sound.textContent=on?'Silenciar':'Ativar som'
 }
-window.addEventListener('scroll',()=>{if(frame===null)frame=requestAnimationFrame(scrollEffects)},{passive:true});scrollEffects();
-if(!reduced&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('in-view');observer.unobserve(e.target)}}},{threshold:.07,rootMargin:'0px 0px -20px 0px'});$$('.reveal').forEach(e=>observer.observe(e))}else $$('.reveal').forEach(e=>e.classList.add('in-view'));
-
-// Service catalog and detail dialogs
-let serviceFilter='todos';const catalog=$('#service-grid'),serviceDialog=$('#service-dialog');
-const prettyCategory=c=>({facial:'FACIAL',corporal:'CORPORAL',olhar:'OLHAR'}[c]||'ESTÉTICA');
-function showService(item){const box=$('#service-dialog-content');if(!box)return;box.replaceChildren();const inner=document.createElement('div');inner.className='service-modal__inner';const visual=document.createElement('div');visual.className='service-modal__image';const img=document.createElement('img');img.src='/assets/'+item.image;img.alt='Imagem ilustrativa do procedimento '+item.name;visual.append(img);const body=document.createElement('div');body.className='service-modal__body';const category=document.createElement('p');category.className='micro';category.textContent=prettyCategory(item.category)+' · ESTHETIC EXPERT';const h=document.createElement('h2');h.textContent=item.name;const p=document.createElement('p');p.textContent=item.short;const note=document.createElement('p');note.textContent=item.advice;const list=document.createElement('ul');['Atendimento com horário a confirmar','Valores consultados diretamente com a profissional','Orientações individualizadas no contato'].forEach(t=>{const li=document.createElement('li');li.textContent=t;list.append(li)});const link=document.createElement('a');link.className='button button--gold';link.textContent='Consultar e agendar ↗';linkTracked(link,item.name);body.append(category,h,p,note,list,link);inner.append(visual,body);box.append(inner);openModal(serviceDialog)}
-function renderServices(filter='todos'){serviceFilter=filter;const selected=PROCEDURES.filter(p=>filter==='todos'||p.category===filter);if(!catalog)return;catalog.replaceChildren();selected.forEach((item,i)=>{const card=document.createElement('button');card.type='button';card.className='service-card';card.setAttribute('aria-label','Saiba mais sobre '+item.name);const img=document.createElement('img');img.src='/assets/'+item.image;img.alt='';img.loading='lazy';img.decoding='async';const top=document.createElement('div');top.className='service-card__top';const cat=document.createElement('span');cat.textContent=prettyCategory(item.category);const num=document.createElement('b');num.textContent=String(i+1).padStart(2,'0')+' / '+String(selected.length).padStart(2,'0');top.append(cat,num);const bottom=document.createElement('div');bottom.className='service-card__bottom';const h=document.createElement('h3');h.textContent=item.name;const p=document.createElement('p');p.textContent=item.short;const link=document.createElement('span');link.className='service-card__arrow';link.innerHTML='CONHECER PROCEDIMENTO <span aria-hidden="true">↗</span>';bottom.append(h,p,link);card.append(img,top,bottom);card.addEventListener('click',()=>showService(item));catalog.append(card)});$$('[data-filter]').forEach(button=>{let active=button.dataset.filter===filter;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active))})}
-$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>renderServices(b.dataset.filter)));
-$$('[data-goal-category]').forEach(a=>a.addEventListener('click',()=>renderServices(a.dataset.goalCategory)));
-renderServices();
-
-// Full 34-piece verified visual archive; enlarge with keyboard navigable lightbox.
-let currentImage=0;const galleryDialog=$('#gallery-dialog'),lightbox=$('#lightbox-dialog');
-function imageButton(i,withCaption=true){const im=GALLERY[i];const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Ampliar imagem ${i+1}: ${im.caption}`);const img=document.createElement('img');img.src=im.src;img.alt=im.caption;img.loading='lazy';img.decoding='async';b.append(img);if(withCaption){const label=document.createElement('span');label.textContent=`${String(i+1).padStart(2,'0')} / 34`;b.append(label)}b.addEventListener('click',()=>openLightbox(i));return b}
-function buildGallery(){const grid=$('#gallery-grid'),ribbon=$('#gallery-ribbon');if(grid){const fragment=document.createDocumentFragment();GALLERY.forEach((_,i)=>fragment.append(imageButton(i)));grid.append(fragment)}if(ribbon){const track=document.createElement('div');track.className='gallery-ribbon__track';const showcase=[0,11,12,13,14,15,16,17,19,20,22,23,24,25,26,27,28,29,30,31,32,33];showcase.concat(showcase).forEach(i=>track.append(imageButton(i)));ribbon.append(track)}const count=$('#gallery-count');if(count)count.textContent=`${GALLERY.length} imagens autorizadas`}
-function openLightbox(i){currentImage=(i+GALLERY.length)%GALLERY.length;const im=GALLERY[currentImage];const image=$('#lightbox-image');image.src=im.src;image.alt=im.caption;$('#lightbox-caption').textContent=im.caption;$('#lightbox-index').textContent=`${currentImage+1} / ${GALLERY.length}`;if(!lightbox.open)openModal(lightbox)}
-function openGallery(){openModal(galleryDialog)}
-$('#open-gallery')?.addEventListener('click',openGallery);$('#open-gallery-bottom')?.addEventListener('click',openGallery);
-$('#lightbox-prev')?.addEventListener('click',()=>openLightbox(currentImage-1));$('#lightbox-next')?.addEventListener('click',()=>openLightbox(currentImage+1));
-document.addEventListener('keydown',e=>{if(lightbox?.open&&e.key==='ArrowLeft')openLightbox(currentImage-1);if(lightbox?.open&&e.key==='ArrowRight')openLightbox(currentImage+1)});
-buildGallery();
-
-// Guided exploration — no personal data, no automatic treatment recommendations
-const quizHeading=$('#quiz-heading'),quizOptions=$('#quiz-options'),quizResults=$('#quiz-results'),stage=$('#quiz-stage');
-const goals={facial:'cuidados faciais',corporal:'bem-estar corporal',olhar:'beleza do olhar',todos:'todos os cuidados'};
-function showQuizResults(goal){quizHeading.textContent='Seu próximo passo pode começar por aqui.';stage.textContent='02 / 02';quizOptions.hidden=true;quizResults.hidden=false;quizResults.replaceChildren();const p=document.createElement('p');p.className='quiz-result__head';p.textContent=`Você escolheu explorar ${goals[goal]}. Conheça algumas opções do catálogo e confirme o que faz sentido para você com a Emilly.`;quizResults.append(p);PROCEDURES.filter(s=>goal==='todos'||s.category===goal).slice(0,3).forEach(s=>{const d=document.createElement('div');d.className='quiz-result__item';const name=document.createElement('span');name.textContent=s.name;const a=document.createElement('a');a.href='#agendar';a.textContent='Quero saber mais ↗';a.addEventListener('click',()=>{$('#booking-service').value=s.name});d.append(name,a);quizResults.append(d)});const reset=document.createElement('button');reset.type='button';reset.className='quiz-reset';reset.textContent='← Explorar outro cuidado';reset.addEventListener('click',resetQuiz);quizResults.append(reset)}
-function resetQuiz(){quizHeading.textContent='O que você gostaria de cuidar hoje?';stage.textContent='01 / 02';quizOptions.hidden=false;quizResults.hidden=true}
-$$('[data-quiz-goal]').forEach(b=>b.addEventListener('click',()=>showQuizResults(b.dataset.quizGoal)));
-
-// Booking preferences -> WhatsApp (never claim slot is available; no backend data storage)
-const form=$('#booking-form'),serviceSelect=$('#booking-service'),day=$('#booking-day');
-if(serviceSelect)PROCEDURES.forEach(p=>{const option=document.createElement('option');option.value=p.name;option.textContent=p.name;serviceSelect.append(option)});
-const localDate=()=>{const now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0'),d=String(now.getDate()).padStart(2,'0');return `${y}-${m}-${d}`};
-if(day)day.min=localDate();
-form?.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const service=serviceSelect.value,dayValue=day.value,period=$('#booking-period').value,notes=$('#booking-notes').value.trim();if(dayValue<localDate()){day.setCustomValidity('Selecione uma data a partir de hoje.');day.reportValidity();day.setCustomValidity('');return}const [y,m,d]=dayValue.split('-');const message=[`Olá, Emilly! Vim pelo seu site oficial e gostaria de solicitar um agendamento.`,`✨ Procedimento: ${service}`,`📅 Dia de preferência: ${d}/${m}/${y}`,`🕒 Período: ${period}`,notes?`📝 Observação: ${notes}`:null,`Você pode confirmar os valores e a disponibilidade?`].filter(Boolean).join('\n');const url=whatsapp(message);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.click()});
-
-// No tracking endpoint, cookies, analytics beacons, or conversations recorded in this version.
-$('#year').textContent=String(new Date().getFullYear());
+function stopSound(){
+ attempt++;ambience.pause();labelSound(false)
+}
+function playForest(){
+ const id=++attempt
+ const sync=()=>{if(id===attempt&&!intro.hidden)ambience.currentTime=Math.min(6.15,(performance.now()-began)/1000)}
+ if(ambience.readyState)sync()
+ else ambience.addEventListener('loadedmetadata',sync,{once:true})
+ ambience.play().then(()=>{if(id===attempt)labelSound(true)}).catch(()=>{if(id===attempt)labelSound(false)})
+}
+function closeOpening(){clearTimeout(timer);intro.hidden=true;stopSound()}
+sound.onclick=()=>{
+ if(ambience.paused){localStorage.forestSound='on';playForest()}
+ else{localStorage.forestSound='off';stopSound()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()})
+window.addEventListener('pagehide',stopSound)
+function opening(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g'))return
+ sessionStorage.seen=1;intro.hidden=false
+ began=performance.now()
+ if(localStorage.forestSound!=='off')playForest()
+ intro.querySelectorAll('i').forEach(x=>x.remove())
+ for(let i=0;i<48;i++){
+  const l=document.createElement('i')
+  l.style.cssText='--x:'+(Math.cos(i)*66)+'vw;--y:'+(Math.sin(i)*70)+'vh;animation-delay:'+(Math.random()+.5)+'s;scale:'+(i%3?.28:1)
+  intro.prepend(l)
+ }
+ clearTimeout(timer);timer=setTimeout(closeOpening,6250)
+}
+if(!sessionStorage.seen)opening()
+$('#skip').onclick=closeOpening
+$('#brand').onclick=opening
+function save(){localStorage.nativa=JSON.stringify(cart);bag.querySelector('b').textContent=cart.reduce((a,x)=>a+x.qty,0)}
+function modal(title,body){
+ dialog.innerHTML='<div class="row">'+logo+'<button aria-label="Fechar" class="round">×</button></div><h2>'+title+'</h2>'+body
+ dialog.querySelector('button').onclick=()=>dialog.close()
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0
+}
+function contact(flavor=''){
+ if(!config.whatsapp)return ''
+ const message=flavor?'Olá, Nativa! Gostaria de saber se o suco de '+flavor+' está disponível.':'Olá, Nativa! Gostaria de saber mais sobre os sabores e como fazer um pedido.'
+ return '<a class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+config.whatsapp+'?text='+encodeURIComponent(message)+'"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21l1.4-5A9.5 9.5 0 1 1 8 19.8Z"/><path fill="currentColor" stroke="none" d="M8 6.8q-2 1.6-.5 4.5t5 4.7q3.9 1.7 4.8-1.3l.1-.9-3-1.5-1.4 1.5q-2.4-1.2-3.2-3.2l1.1-1.3-1.2-2.8z"/></svg>Chamar no WhatsApp</a>'
+}
+function show(i){
+ if(!items.length)return
+ index=(i+items.length)%items.length
+ const p=items[index],art=$('#art'),old=art.lastElementChild
+ if(old){old.classList.add('old');setTimeout(()=>old.remove(),670)}
+ art.insertAdjacentHTML('beforeend',photo(p))
+ document.body.style.setProperty('--accent',p.color)
+ history.replaceState(null,'','#'+p.id)
+ $('#counter').textContent=String(index+1).padStart(2,'0')+' / '+items.length
+ $('progress').max=items.length;$('progress').value=index+1
+ const ready=p.active&&config.whatsapp&&(config.delivery||config.pickup)
+ const option=p.options[0]
+ $('article').innerHTML=`<div><small>${esc(p.category)}　 /　 Nativa</small>
+ <h1 class="${p.name.length>11?'long':''}">${esc(p.name)}</h1>
+ <p>${esc(p.description)}</p>
+ ${p.ingredients?'<details><summary>Ingredientes</summary>'+esc(p.ingredients)+'</details>':''}
+ <div class="offer"><strong>${money(option.price)}</strong> / ${esc(option.volume)}</div>
+ <button class="terms">Frete grátis a partir de 3 · Ver atacado ↗</button>
+ <div class="row"><button class="primary" id="choose">${ready?'Adicionar à sacola　＋':'Explorar sabores　↗'}</button><button class="round" aria-label="Compartilhar" id="share"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V2M6 8l6-6 6 6M4 12v9h16v-9"/></svg></button></div>
+ <div class="actions">${ready?'<button id="mix">Misturar sabores</button>':''}${contact(p.name)}</div>
+ <div class="caption">Imagem ilustrativa${ready?'':' · Consulte a disponibilidade'}</div></div>`
+ $('.terms').onclick=()=>modal('Entrega e atacado',terms)
+ $('#choose').onclick=ready?()=>customize(p,false):catalog
+ if($('#mix'))$('#mix').onclick=()=>customize(p,true)
+ $('#share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Nativa · '+p.name,url:location.href});else{await navigator.clipboard.writeText(location.href);alert('Link copiado')}}catch(e){if(e.name!=='AbortError')prompt('Copiar link',location.href)}}
+}
+function catalog(){
+ modal('Nossos sabores','<input id="search" type="search" placeholder="Buscar sabor" aria-label="Buscar sabor"><select aria-label="Categoria" id="category"><option value="">Todas as categorias</option>'+[...new Set(items.map(x=>x.category))].map(c=>'<option>'+esc(c)+'</option>').join('')+'</select><div id="list"></div>')
+ const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ function filter(){
+  $('#list').innerHTML=items.map((x,i)=>(!$('#category').value||x.category===$('#category').value)&&norm(x.name).includes(norm($('#search').value))?'<button data-i="'+i+'">'+photo(x)+esc(x.name)+(x.active?' · '+money(x.options[0].price)+' / '+esc(x.options[0].volume):' · Prévia')+'</button>':'').join('')||'Nenhum sabor encontrado.'
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{dialog.close();show(+b.dataset.i);scrollTo(0,0)})
+ }
+ $('#search').oninput=$('#category').onchange=filter;filter()
+}
+const terms='<div class="notice">A partir de 3 unidades, o frete é grátis em todas as regiões atendidas.</div><p>Para 1 ou 2 unidades</p><p>Belém e Ananindeua · R$ 15<br>Marituba e Icoaraci · R$ 20</p><h3>Atacado para revenda</h3><p>15 a 19 unidades · R$ 12 cada<br>20 ou mais · R$ 11 cada</p><p>Os sabores podem variar. A mistura de dois sabores custa R$ 15 por garrafa de 1 L no varejo. No atacado, também vale o desconto por quantidade.</p>'
+function customize(p,mixed){
+ const partners=items.filter(x=>x.id!==p.id&&x.active)
+ const suggested={n3:'n5',n5:'n3',n2:'n12',n12:'n2'}
+ modal(mixed?'Misture dois sabores':esc(p.name),`
+ <div class="summary">${photo(p)}<div><strong>${esc(p.name)}</strong><br>${mixed?'Dois sabores · 1 L · R$ 15':esc(p.category)}</div></div>
+ <form id="selection">
+ <label>${mixed?'Segundo sabor':'Combinação'}<select name="mix">${mixed?'<option value="" disabled selected>Escolha outro sabor</option>':'<option value="">Só '+esc(p.name)+'</option>'}${partners.map(x=>'<option value="'+x.id+'" '+(mixed&&suggested[p.id]===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')}</select></label>
+ <label>Volume<select name="volume">${p.options.map((o,i)=>'<option value="'+i+'">'+esc(o.volume)+'</option>').join('')}</select></label>
+ <label>Quantidade<input required type="number" name="qty" value="1" min="1" max="99" inputmode="numeric"></label>
+ <div id="estimate" class="notice" aria-live="polite"></div>
+ <button class="wide">Adicionar à sacola</button></form>`)
+ const f=$('#selection')
+ f.elements.mix.required=mixed
+ function selection(){
+  const d=data(f)
+  return {...p.options[+d.volume],id:p.id,qty:+d.qty,mix:d.mix||''}
+ }
+ function preview(){
+  const x=selection()
+  if(mixed&&!x.mix){$('#estimate').textContent='Escolha o segundo sabor.';return}
+  try{
+   const q=quote(items,[...cart,x],true,'')
+   $('#estimate').textContent='Nesta seleção · '+money(q.items[q.items.length-1].price*x.qty)+(q.tier?' com preço de atacado':'')
+  }catch(e){$('#estimate').textContent=e.message}
+ }
+ f.onchange=f.oninput=preview;preview()
+ f.onsubmit=e=>{
+  e.preventDefault()
+  const x=selection(),line=cart.find(y=>y.id===x.id&&y.volume===x.volume&&(y.mix||'')===x.mix)
+  if(line&&line.qty+x.qty>99)return alert('Limite de 99 por combinação.')
+  try{quote(items,[...cart,x],true,'')}catch(error){return alert(error.message)}
+  if(line)line.qty+=x.qty;else cart.push(x)
+  save();bag.animate?.([{scale:1.2},{scale:1}],350);basket()
+ }
+}
+function incentive(q){
+ return q.tier?'Atacado aplicado · '+money(q.tier)+' por unidade':q.count>=3?'Frete grátis nas regiões atendidas':'Falta'+(q.count===1?'m 2 unidades':' 1 unidade')+' para o frete grátis'
+}
+function basket(){
+ if(!cart.length){modal('Sua sacola','<p>Escolha um sabor para começar.</p>'+contact()+'<button id="browse">Ver sabores</button>');$('#browse').onclick=catalog;return}
+ const q=quote(items,cart,true,'')
+ modal('Sua sacola',`<div class="notice">${incentive(q)}</div>`+q.items.map((x,i)=>`
+ <div class="line"><strong>${esc(x.name)}</strong> · ${esc(x.volume)}
+ <div class="row"><button aria-label="Diminuir" data-minus="${i}">−</button>
+ <input class="amount" aria-label="Quantidade de ${esc(x.name)}" type="number" inputmode="numeric" min="1" max="99" value="${x.qty}" data-qty="${i}">
+ <button aria-label="Aumentar" data-plus="${i}">+</button>
+ <b>${x.price?money(x.price*x.qty):'A consultar'}</b></div>
+ <button class="plain" data-del="${i}">Remover</button></div>`).join('')+`
+ <p>${q.count} un. · ${'Subtotal '+money(q.subtotal)}</p>
+ <button id="more" class="plain">＋ Escolher mais sabores</button>
+ <button id="proceed" class="wide">Informar endereço →</button>
+ <details><summary>Entrega e preço de atacado</summary>${terms}</details>`)
+ $('#more').onclick=catalog;$('#proceed').onclick=checkoutForm
+ function change(i,qty){
+  if(!Number.isInteger(qty)||qty<0||qty>99)return basket()
+  cart[i].qty=qty;cart=cart.filter(x=>x.qty);save();basket()
+ }
+ dialog.querySelectorAll('[data-qty]').forEach(b=>b.onchange=()=>change(b.dataset.qty,+b.value||1))
+ dialog.querySelectorAll('[data-minus],[data-plus],[data-del]').forEach(b=>b.onclick=()=>{
+  const [key,i]=Object.entries(b.dataset)[0]
+  change(i,key==='del'?0:cart[i].qty+(key==='minus'?-1:1))
+ })
+}
+function checkoutForm(){
+ modal('Seus dados',`<button id="back" class="plain">← Voltar à sacola</button>
+ <form id="checkout" autocomplete="on">
+ <label>Nome<input required name="name" autocomplete="name" maxlength="80"></label>
+ <label>WhatsApp com DDD<input required type="tel" autocomplete="tel" name="phone" maxlength="20"></label>
+ <label>Como receber<select name="mode">${config.delivery?'<option>Entrega</option>':''}${config.pickup?'<option>Retirada</option>':''}</select></label>
+ <fieldset id="address">
+ <label>Região de entrega<select name="zone" required><option value="">Escolha a região</option>${Object.entries(zones).map(([z,fee])=>'<option value="'+z+'">'+z+' · '+(cart.reduce((n,x)=>n+x.qty,0)>=3?'Grátis':money(fee))+'</option>').join('')}</select></label>
+ <label>Rua ou avenida<input required name="street" autocomplete="address-line1" maxlength="110"></label>
+ <div class="pair"><label>Número<input required name="number" maxlength="16" placeholder="Nº ou s/n"></label><label>Bairro<input required name="district" autocomplete="address-level3" maxlength="70"></label></div>
+ <label>Complemento ou referência (opcional)<input name="extra" autocomplete="address-line2" maxlength="100"></label>
+ </fieldset>
+ <label>Observações (opcional)<textarea name="notes" rows="2" maxlength="300"></textarea></label>
+ <div id="total" class="notice" aria-live="polite"></div>
+ <p>Confira os dados antes de continuar. A Nativa confirma pelo WhatsApp.</p>
+ <button class="wide" id="sendOrder"></button></form>`)
+ const f=$('#checkout'),btn=$('#sendOrder')
+ for(const [key,v] of Object.entries(draft))if(f.elements[key])f.elements[key].value=v
+ $('#back').onclick=basket
+ function calc(){
+  const delivery=f.elements.mode.value==='Entrega'
+  $('#address').hidden=$('#address').disabled=!delivery
+  const q=quote(items,cart,delivery,f.elements.zone.value)
+  const fee=q.fee===null?'Selecione a região':q.fee?money(q.fee):'Grátis'
+  const below=q.subtotal<config.minimum
+  $('#total').innerHTML=(q.tier?'Atacado · '+money(q.tier)+' cada<br>':'')+('Subtotal · '+money(q.subtotal))+(delivery?'<br>Frete · '+fee:'')+(q.total!==null?'<br><strong>Total · '+money(q.total)+'</strong>':'')+(below?'<br>Mínimo '+money(config.minimum):'')
+  btn.textContent='Registrar e abrir WhatsApp'
+  btn.disabled=below||!f.elements.mode.value
+  return q
+ }
+ f.onchange=f.oninput=()=>{draft={...draft,...data(f)};calc()};calc()
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  const q=calc(),d=data(f)
+  if(btn.disabled||!f.reportValidity())return
+  if(!/^\d{10,13}$/.test(d.phone.replace(/\D/g,'')))return alert('Confira o telefone com DDD.')
+  btn.disabled=true
+  try{
+   const r=await api('order',{...d,items:cart,total:q.total})
+   cart=[];draft={};save()
+   modal('Pedido nº '+r.id,'<p>Recebido e aguardando confirmação. Envie a mensagem para a loja.</p><a rel="noreferrer" href="'+esc(r.url)+'">Abrir WhatsApp</a>')
+   location.assign(r.url)
+  }finally{btn.disabled=false}
+ }
+}
+bag.onclick=basket;$('#menu').onclick=catalog;$('#next').onclick=()=>show(index+1);$('#prev').onclick=()=>show(index-1)
+let start,last=0
+stage.ontouchstart=e=>start=e.touches[0]
+stage.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],x=start.clientX-t.clientX;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(start.clientY-t.clientY))show(index+Math.sign(x))}
+stage.onwheel=e=>{if(Math.abs(e.deltaY)>28&&!e.ctrlKey&&Date.now()-last>750&&innerWidth>780&&e.target.closest('#art')){last=Date.now();show(index+Math.sign(e.deltaY))}}
+stage.onpointermove=e=>{if(e.pointerType==='mouse'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&$('#art .photo'))$('#art').lastElementChild.style.translate=(e.clientX/innerWidth-.5)*12+'px '+(e.clientY/innerHeight-.5)*10+'px'}
+document.onkeydown=e=>{if(!dialog.open&&e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))show(index+(e.key==='ArrowLeft'?-1:1))}
+api('shop').then(s=>{
+ items=s.products.sort((a,b)=>a.rank-b.rank);config=s.settings
+ if(!items.length)$('article').textContent='Coleção em atualização'
+ show(Math.max(0,items.findIndex(p=>'#'+p.id===location.hash)))
+ cart=cart.map(x=>x.volume==='Unidade'&&items.some(p=>p.id===x.id&&p.options.some(o=>o.volume==='1 L'&&o.price===x.price))?{...x,volume:'1 L'}:x).filter(x=>(!x.mix||items.some(p=>p.id===x.mix&&p.active))&&items.some(p=>p.active&&p.id===x.id&&p.options.some(o=>o.volume===x.volume&&o.price===x.price)));save()
+ $('footer').innerHTML=[config.message,config.address,config.hours].filter(Boolean).map(esc).join(' · ')+contact()+(config.instagram?' <a href="https://instagram.com/'+config.instagram+'">Instagram</a>':'')+'<span>Nativa Sucos Naturais · G Tech Innovation &amp; Solutions</span>'
+ api('visit').catch(()=>{})
+}).catch(e=>$('article').textContent=e.message)
