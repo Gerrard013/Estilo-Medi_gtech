@@ -108,17 +108,17 @@ function customize(p,mixed){
   if(mixed&&!x.mix){$('#estimate').textContent='Escolha o segundo sabor.';return}
   try{
    const q=quote(items,[...cart,x],true,'')
-   $('#estimate').textContent='Nesta seleção · '+money(q.items.at(-1).price*x.qty)+(q.tier?' com preço de atacado':'')
+   $('#estimate').textContent='Nesta seleção · '+money(q.items[q.items.length-1].price*x.qty)+(q.tier?' com preço de atacado':'')
   }catch(e){$('#estimate').textContent=e.message}
  }
- f.oninput=preview;preview()
+ f.onchange=f.oninput=preview;preview()
  f.onsubmit=e=>{
   e.preventDefault()
   const x=selection(),line=cart.find(y=>y.id===x.id&&y.volume===x.volume&&(y.mix||'')===x.mix)
   if(line&&line.qty+x.qty>99)return alert('Limite de 99 por combinação.')
   try{quote(items,[...cart,x],true,'')}catch(error){return alert(error.message)}
   if(line)line.qty+=x.qty;else cart.push(x)
-  save();bag.animate([{scale:1.2},{scale:1}],350);basket()
+  save();bag.animate?.([{scale:1.2},{scale:1}],350);basket()
  }
 }
 function incentive(q){
@@ -179,7 +179,7 @@ function checkoutForm(){
   btn.disabled=below||!f.elements.mode.value
   return q
  }
- f.oninput=()=>{draft={...draft,...data(f)};calc()};calc()
+ f.onchange=f.oninput=()=>{draft={...draft,...data(f)};calc()};calc()
  f.onsubmit=async e=>{
   e.preventDefault()
   const q=calc(),d=data(f)

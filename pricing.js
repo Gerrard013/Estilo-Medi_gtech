@@ -14,7 +14,7 @@ function quote(products,lines,delivery,zone){
   return {id,name:p.name+(mix?' + '+other.name:''),volume,qty,price:unit}
  })
 
- const fee=!delivery||count>=3?0:Object.hasOwn(zones,zone)?zones[zone]:null
+ const fee=!delivery||count>=3?0:Object.prototype.hasOwnProperty.call(zones,zone)?zones[zone]:null
  return {items,count,tier,subtotal,fee,total:fee===null?null:subtotal+fee}
 }
 if(typeof module!=='undefined')module.exports={quote,zones}

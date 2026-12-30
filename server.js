@@ -149,8 +149,12 @@ async function api(req,action,b,db){
  }
  return {ok:true}
 }
+// Keep cart, calculator and helpers in the same lexical scope and HTTP response.
+const storefront='(function(){\n'+['common.js','pricing.js','app.js']
+ .map(file=>fs.readFileSync(path.join(ROOT,file),'utf8')).join('\n;\n')+'\n})();'
 async function handle(req,res){
  const p=new URL(req.url,'http://localhost').pathname
+ if(p==='/app.js')return send(res,200,storefront,mime['.js'])
  if(p==='/health'){if(pool)await pool.query('SELECT 1');return send(res,200,{ok:true,database:test?'test':'ready',version:'experience-2'})}
  if(p.startsWith('/api/')){
   if(req.method!=='POST'||req.headers['content-type']!=='application/json'||req.headers['sec-fetch-site']==='cross-site'||req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)fail('Origem inválida',403)

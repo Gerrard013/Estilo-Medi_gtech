@@ -89,3 +89,21 @@ test('migração de volume sem alterar estoque, preço ou produtos personalizado
  assert.deepEqual(result.products[1],old.products[1])
  assert.equal(server.confirmLiters(result),result)
 })
+
+test('loja abre e mistura sem depender de globals ou de uma segunda requisição de preços',async t=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close())
+ const origin='http://127.0.0.1:'+server.address().port
+ const html=await (await fetch(origin)).text()
+ const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)]
+ assert.equal(scripts.length,1)
+ const r=await fetch(origin+scripts[0][1])
+ assert.equal(r.status,200)
+ assert.match(r.headers.get('content-type'),/javascript/)
+ const code=await r.text()
+ const vm=require('node:vm'),fs=require('node:fs')
+ const harness=fs.readFileSync(__dirname+'/cart-test.cjs','utf8')
+ const ctx=vm.createContext({menu})
+ vm.runInContext(harness+'\n;'+code,ctx)
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(vm.runInContext('checkCart()',ctx),true)
+})
