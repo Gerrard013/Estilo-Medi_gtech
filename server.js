@@ -172,10 +172,21 @@ async function handle(req,res){
   if(!data)fail('Imagem ausente',404)
   res.writeHead(200,{...security,'Content-Type':data.split(';')[0].slice(5)});return res.end(Buffer.from(data.split(',')[1],'base64'))
  }
+ if(p==='/amanhecer.mp3'){
+  const track=path.join(ROOT,'amanhecer.mp3'),size=fs.statSync(track).size
+  const headers={...security,'Accept-Ranges':'bytes','Content-Type':'audio/mpeg','Cache-Control':'public,max-age=86400'}
+  const part=/^bytes=([0-9]+)-([0-9]*)$/.exec(req.headers.range||'')
+  const start=part?Number(part[1]):0,end=part?.[2]?Math.min(size-1,Number(part[2])):size-1
+  if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end()}
+  if(part)headers['Content-Range']='bytes '+start+'-'+end+'/'+size
+  res.writeHead(part?206:200,{...headers,'Content-Length':end-start+1})
+  if(req.method==='HEAD')return res.end()
+  return fs.createReadStream(track,{start,end}).pipe(res)
+ }
  if(p==='/sitemap.xml')return send(res,200,'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://nativa-web-production.up.railway.app/</loc></url></urlset>','application/xml')
  if(p==='/robots.txt')return send(res,200,'User-agent: *\nAllow: /\nDisallow: /business\nDisallow: /master\nDisallow: /admin\nSitemap: https://nativa-web-production.up.railway.app/sitemap.xml','text/plain')
  const file=p==='/'?'index.html':['/business','/admin','/master'].includes(p)?'admin.html':p.slice(1)
- if(!/^(index\.html|admin\.html|styles\.css|app\.js|admin\.js|common\.js|(?:logo|mata|1ee-[0-3]|2bf-[0-3]|c7f-[0-3])\.webp)$/.test(file)||!fs.existsSync(path.join(ROOT,file)))fail('Não encontrado',404)
+ if(!/^(index\.html|admin\.html|styles\.css|app\.js|admin\.js|common\.js|(?:logo|mata|rio|selva|1ee-[0-3]|2bf-[0-3]|c7f-[0-3])\.webp)$/.test(file)||!fs.existsSync(path.join(ROOT,file)))fail('Não encontrado',404)
  res.writeHead(200,{...security,'Content-Type':mime[path.extname(file)],'Cache-Control':file.endsWith('.webp')?'public,max-age=86400':'no-cache'})
  fs.createReadStream(path.join(ROOT,file)).pipe(res)
 }

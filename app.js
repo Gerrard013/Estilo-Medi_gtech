@@ -1,18 +1,43 @@
 const intro=$('#intro'),dialog=$('dialog'),bag=$('#bag'),stage=$('#stage')
 let timer,items=[],config={},index=0,cart=JSON.parse(localStorage.nativa||'[]'),draft={}
+const ambience=$('#ambience'),sound=$('#sound')
+let began=0,attempt=0
+function labelSound(on){
+ sound.setAttribute('aria-pressed',String(on))
+ sound.textContent=on?'Silenciar':'Ativar som'
+}
+function stopSound(){
+ attempt++;ambience.pause();labelSound(false)
+}
+function playForest(){
+ const id=++attempt
+ const sync=()=>{if(id===attempt&&!intro.hidden)ambience.currentTime=Math.min(6.15,(performance.now()-began)/1000)}
+ if(ambience.readyState)sync()
+ else ambience.addEventListener('loadedmetadata',sync,{once:true})
+ ambience.play().then(()=>{if(id===attempt)labelSound(true)}).catch(()=>{if(id===attempt)labelSound(false)})
+}
+function closeOpening(){clearTimeout(timer);intro.hidden=true;stopSound()}
+sound.onclick=()=>{
+ if(ambience.paused){localStorage.forestSound='on';playForest()}
+ else{localStorage.forestSound='off';stopSound()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()})
+window.addEventListener('pagehide',stopSound)
 function opening(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g'))return
  sessionStorage.seen=1;intro.hidden=false
+ began=performance.now()
+ if(localStorage.forestSound!=='off')playForest()
  intro.querySelectorAll('i').forEach(x=>x.remove())
  for(let i=0;i<48;i++){
   const l=document.createElement('i')
   l.style.cssText='--x:'+(Math.cos(i)*66)+'vw;--y:'+(Math.sin(i)*70)+'vh;animation-delay:'+(Math.random()+.5)+'s;scale:'+(i%3?.28:1)
   intro.prepend(l)
  }
- clearTimeout(timer);timer=setTimeout(()=>intro.hidden=true,6250)
+ clearTimeout(timer);timer=setTimeout(closeOpening,6250)
 }
 if(!sessionStorage.seen)opening()
-$('#intro button').onclick=()=>intro.hidden=true
+$('#skip').onclick=closeOpening
 $('#brand').onclick=opening
 function save(){localStorage.nativa=JSON.stringify(cart);bag.querySelector('b').textContent=cart.reduce((a,x)=>a+x.qty,0)}
 function modal(title,body){
