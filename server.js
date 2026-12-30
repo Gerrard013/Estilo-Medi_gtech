@@ -28,22 +28,20 @@ const date=()=>new Date().toISOString()
 const visible=({users,payments,contract,...s})=>({...s,products:s.products.filter(x=>!x.archived)})
 const masterView=({products,settings,users,...s})=>({...s,users:users.map(({user,role})=>({user,role})),count:products.filter(p=>p.active).length})
 const states=['Recebido','Confirmado','Em preparação','Pronto','Entregue','Cancelado']
+const {quote,zones}=require('./pricing')
 function checkout(s,b){
- const a=s.settings,delivery=b.mode==='Entrega',name=str(b.name,80),phone=str(b.phone,20).replace(/\D/g,''),address=delivery?str(b.address,250):''
- if(!a.whatsapp||!(delivery?a.delivery:b.mode==='Retirada'&&a.pickup)||!name||!/^\d{10,13}$/.test(phone)||delivery&&!address)fail('Confira contato e modalidade')
- if(!Array.isArray(b.items)||!b.items.length||b.items.length>40)fail('Confira a sacola')
- let subtotal=0
- const items=b.items.map(({id,volume,qty,price})=>{
-  const p=s.products.find(x=>x.id===id&&x.active&&!x.archived),o=p?.options.find(x=>x.volume===volume)
-  if(!o||!o.price||price!==o.price||!Number.isInteger(qty)||qty<1||qty>99)fail('Produto ou preço mudou. Atualize a sacola.')
-  subtotal+=o.price*qty
-  return {id,name:p.name,volume,qty,price:o.price}
- })
- const fee=delivery?a.fee:0,total=subtotal+fee
- if(subtotal<a.minimum||total!==b.total)fail('Verifique mínimo e total')
- return {name,phone,address,mode:b.mode,notes:str(b.notes,300),items,subtotal,fee,total,status:states[0],at:date()}
+ const a=s.settings,delivery=b.mode==='Entrega',name=str(b.name,80),phone=str(b.phone,20).replace(/\D/g,'')
+ if(!a.whatsapp||!(delivery?a.delivery:b.mode==='Retirada'&&a.pickup)||!name||!/^\d{10,13}$/.test(phone))fail('Confira contato e modalidade')
+ const zone=str(b.zone,30),street=str(b.street,110),number=str(b.number,16),district=str(b.district,70),extra=str(b.extra,100)
+ if(delivery&&(!Object.hasOwn(zones,zone)||!street||!number||!district))fail('Preencha região, rua, número e bairro.')
+ if(delivery&&zone==='Belém'&&/^icoaraci$/i.test(district))fail('Selecione Icoaraci como região.')
+ const address=delivery?[street,number,district,zone,extra].filter(Boolean).join(', '):''
+ let q
+ try{q=quote(s.products,b.items,delivery,zone)}catch(e){fail(e.message)}
+ if(q.total===null||q.subtotal<(a.minimum||0)||q.total!==b.total)fail('Verifique mínimo e total.')
+ return {...q,name,phone,address,mode:b.mode,notes:str(b.notes,300),status:states[0],at:date()}
 }
-function message(o,id){return ['*NOVO PEDIDO — NATIVA*','Cliente: '+o.name,'Telefone: '+o.phone,'Número do pedido: '+id,'',...o.items.map(x=>x.qty+' × '+x.name+' '+x.volume+' — '+brl(x.price*x.qty)),'Subtotal: '+brl(o.subtotal),'Taxa de entrega: '+brl(o.fee),'Total: '+brl(o.total),'Modalidade: '+o.mode,'Endereço: '+o.address,'Observações: '+o.notes].join('\n')}
+function message(o,id){return ['*NOVO PEDIDO — NATIVA*','Cliente: '+o.name,'Telefone: '+o.phone,'Número do pedido: '+id,'',...o.items.map(x=>x.qty+' × '+x.name+' · '+x.volume+' · '+brl(x.price)+' cada — '+brl(x.price*x.qty)),'Subtotal: '+brl(o.subtotal),'Taxa de entrega: '+brl(o.fee),'Total: '+brl(o.total),'Modalidade: '+o.mode,'Endereço: '+o.address,'Observações: '+o.notes].join('\n')}
 async function api(req,action,b,db){
  const sql=async(q,p=[])=>(await db.query(q,p)).rows
  const auth=readSession(req),master=auth?.role==='master'
@@ -70,7 +68,7 @@ async function api(req,action,b,db){
  }
  if(!s)fail('Empresa não localizada',404)
  if(s.paused&&!master||s.paused&&['shop','visit','order'].includes(action))fail('Atendimento suspenso',503)
- if(action==='shop'){const v=visible(s);v.products=v.products.filter(p=>p.active||demo.some(d=>p.id===d.id)).map(p=>p.active?p:demo.find(d=>p.id===d.id));return v}
+ if(action==='shop'){const v=visible(s);v.products=v.products.filter(p=>p.active);return v}
  if(action==='visit'){
   if(test)mem.views[slug]=(mem.views[slug]||0)+1
   else await sql('INSERT INTO ne_views VALUES($1,1) ON CONFLICT(slug) DO UPDATE SET n=ne_views.n+1',[slug])
@@ -132,7 +130,7 @@ async function api(req,action,b,db){
   else{
    if(!str(b.name)||!str(b.category)||!/^#[a-f0-9]{6}$/i.test(b.color)||!Array.isArray(b.options)||b.options.length>15)fail()
    const options=b.options.map(o=>({volume:str(o.volume,40),price:amount(o.price)}))
-   if(options.some(x=>!x.volume||!x.price)||new Set(options.map(x=>x.volume)).size!==options.length||b.active&&(!options.length||!str(b.ingredients)))fail('Confira volumes, preços e ingredientes')
+   if(options.some(x=>!x.volume||!x.price)||new Set(options.map(x=>x.volume)).size!==options.length||b.active&&!options.length)fail('Confira volumes e preços')
    if(b.photo){
     if(!/^data:image\/(webp|jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(b.photo))fail()
     const id=crypto.randomUUID()
@@ -187,7 +185,7 @@ async function handle(req,res){
  if(p==='/sitemap.xml')return send(res,200,'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://nativa-web-production.up.railway.app/</loc></url></urlset>','application/xml')
  if(p==='/robots.txt')return send(res,200,'User-agent: *\nAllow: /\nDisallow: /business\nDisallow: /master\nDisallow: /admin\nSitemap: https://nativa-web-production.up.railway.app/sitemap.xml','text/plain')
  const file=p==='/'?'index.html':['/business','/admin','/master'].includes(p)?'admin.html':p.slice(1)
- if(!/^(index\.html|admin\.html|styles\.css|app\.js|admin\.js|common\.js|(?:logo|mata|rio|selva|1ee-[0-3]|2bf-[0-3]|c7f-[0-3])\.webp)$/.test(file)||!fs.existsSync(path.join(ROOT,file)))fail('Não encontrado',404)
+ if(!/^(index\.html|admin\.html|styles\.css|app\.js|admin\.js|common\.js|pricing\.js|(?:logo|fruta-[0-3]|mata|rio|selva|1ee-[0-3]|2bf-[0-3]|c7f-[0-3])\.webp)$/.test(file)||!fs.existsSync(path.join(ROOT,file)))fail('Não encontrado',404)
  res.writeHead(200,{...security,'Content-Type':mime[path.extname(file)],'Cache-Control':file.endsWith('.webp')?'public,max-age=86400':'no-cache'})
  fs.createReadStream(path.join(ROOT,file)).pipe(res)
 }
@@ -204,16 +202,38 @@ async function configureContacts(){
   WHERE slug='nativa' AND NOT (data ? 'contactSetupV1')
  `,[whatsapp,instagram])
 }
+function rollout(s){
+ if(s.menuV2)return s
+ const existing=s.products
+ const products=demo.map(p=>{
+  const old=existing.find(x=>x.id===p.id)
+  return old?.active||old?.archived?old:{...p,...(old?.image?.startsWith('/photo/')?{image:old.image}:{})}
+ })
+ for(const p of existing)if(!products.some(x=>x.id===p.id))products.push(p.id==='n10'?{...p,archived:true,active:false}:p)
+ return {...s,products,menuV2:true,settings:{minimum:0,pickup:false,...s.settings,delivery:true}}
+}
+async function installMenu(){
+ const db=await pool.connect()
+ try{
+  await db.query('BEGIN')
+  const s=(await db.query("SELECT data FROM ne_store WHERE slug='nativa' FOR UPDATE")).rows[0].data
+  if(!s.menuV2){
+   await db.query("UPDATE ne_store SET data=$1 WHERE slug='nativa'",[rollout(s)])
+   await db.query("INSERT INTO ne_audit(actor,action,slug,detail) VALUES ('G Tech','menuV2','nativa','Catálogo e entrega regional')")
+  }
+  await db.query('COMMIT')
+ }catch(e){await db.query('ROLLBACK');throw e}finally{db.release()}
+}
 async function start(){
  if(!test){
   if(!pool)throw Error('DATABASE_URL obrigatória')
   pool.on('error',e=>console.error('pool',e.code))
   await pool.query(fs.readFileSync(path.join(ROOT,'001.sql'),'utf8'))
   await pool.query("INSERT INTO ne_store VALUES('nativa',$1) ON CONFLICT DO NOTHING",[initial('nativa')])
-  await configureContacts()
+  await configureContacts();await installMenu()
  }
  setInterval(()=>rate.clear(),900000).unref()
  server.listen(PORT,'0.0.0.0')
 }
 if(require.main===module)start().catch(e=>{console.error('startup',e.code||e.name);process.exit(1)})
-module.exports=server
+module.exports=server;server.rollout=rollout

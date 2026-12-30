@@ -11,11 +11,11 @@ test('catálogo, comercial, pedido, empresas, auditoria e permissões',async t=>
  return r.headers.get('set-cookie')?.split(';')[0]||out
  }
  const p=(await call('shop')).products[0]
- assert.equal(p.active,false)
+ assert.equal(p.active,true)
  await call('business',{},'',401)
  const a=await call('login',{password:process.env.ADMIN_PASSWORD}),m=await call('login',{master:true,password:process.env.MASTER_PASSWORD})
  await call('platform',{},a,403)
- const b={items:[{id:p.id,qty:2,price:500,volume:'teste'}],total:1100,mode:'Entrega',name:'Teste',phone:'00000000000',address:'Teste'}
+ const b={items:[{id:p.id,qty:2,price:500,volume:'teste'}],total:2500,mode:'Entrega',name:'Teste',phone:'00000000000',zone:'Belém',street:'Teste',number:'1',district:'Teste'}
  await call('settings',{delivery:true,fee:100,minimum:0,whatsapp:'00000000000'},a)
  assert.equal((await call('shop')).settings.whatsapp,'5500000000000')
  await call('order',b,'',400)
@@ -23,11 +23,11 @@ test('catálogo, comercial, pedido, empresas, auditoria e permissões',async t=>
  await call('product',p,a)
  await call('order',{...b,total:1},'',400)
  const order=await call('order',b)
- assert.match(decodeURIComponent(order.url),/11,00/)
+ assert.match(decodeURIComponent(order.url),/25,00/)
  assert.equal((await call('business',{},a)).orders[0].data.status,'Recebido')
  await call('status',{id:order.id,status:'Confirmado'},a)
  await call('product',{...p,id:'',photo:'data:image/png;base64,AAAA'},a)
- assert.equal((await call('shop')).products.length,13)
+ assert.equal((await call('shop')).products.length,16)
  await call('product',{...p,active:false},a)
  await call('order',b,'',400)
  const c={slug:'teste',name:'teste',monthly:100,grace:1,status:'Vigente'}
@@ -44,4 +44,29 @@ test('catálogo, comercial, pedido, empresas, auditoria e permissões',async t=>
  await call('pause',{...c,reason:'teste'},m)
  assert.ok((await call('platform',{},m)).audit.length>=8)
  assert.equal(await call('logout',{},a),'nativa_session=')
+})
+
+const menu=require('./catalog'),{quote}=require('./pricing')
+const line=(i,qty)=>({id:menu[i].id,...menu[i].options[0],qty})
+test('15 sabores e 7 premium, migração idempotente',()=>{
+ assert.equal(menu.length,15)
+ assert.deepEqual(menu.filter(p=>p.options[0].price===1500).map(p=>p.name).sort(),['Abacaxi com hortelã','Cupuaçu','Laranja','Limonada suíça','Manga','Morango','Taperebá'])
+ const s=server.rollout({products:[{id:'n10',active:false}],settings:{whatsapp:'teste'}})
+ assert.equal(s.products.filter(p=>p.active).length,15)
+ s.settings.delivery=false
+ assert.equal(server.rollout(s).settings.delivery,false)
+ assert.equal(s.settings.whatsapp,'teste')
+})
+test('frete, atacado, endereços e preços rejeitados',()=>{
+ for(const zone of ['Belém','Ananindeua','Marituba','Icoaraci']){
+  for(const n of [1,2,3,14,15,19,20,21]){
+   const list=n===1?[line(0,1)]:[line(0,1),line(2,n-1)]
+   const q=quote(menu,list,true,zone)
+   assert.equal(q.fee,n>=3?0:['Belém','Ananindeua'].includes(zone)?1500:2000)
+   assert.equal(q.subtotal,n>=20?n*1100:n>=15?n*1200:1500+1400*(n-1))
+  }
+ }
+ assert.throws(()=>quote(menu,[{...line(0,1),price:1}],false))
+ assert.throws(()=>quote(menu,[{...line(0,1),mix:menu[0].id}],false))
+ assert.equal(quote(menu,[{...line(1,2),mix:menu[6].id}],true,'Belém').pending,true)
 })

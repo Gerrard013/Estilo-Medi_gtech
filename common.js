@@ -6,7 +6,7 @@ async function api(path,data={}){
  return v
 }
 function photo(p){
- const x=p.image.startsWith('/1ee')?51:50
+ const x=p.image.startsWith('/1ee')||p.image.startsWith('/fruta')?51:50
  return '<div class="photo"><img alt="'+esc(p.name)+'" src="'+esc(p.image)+'">'+(p.image.startsWith('/photo/')||p.image==='/logo.webp'?'':'<img alt="" class="seal" style="left:'+x+'%" src="/logo.webp">')+'</div>'
 }
 const data=f=>Object.fromEntries(new FormData(f))
