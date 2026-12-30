@@ -1,0 +1,15 @@
+const names='Laranja Taperebá Acerola Maracujá Abacaxi Manga Cupuaçu Goiaba Graviola Caju Limão Melancia'.split(' ')
+const descriptions=[
+'Doçura de laranja madura e um toque cítrico que desperta o paladar.',
+'O perfume do taperebá chega primeiro. Depois, a acidez marcante dessa fruta da Amazônia.',
+'Vermelho intenso e um azedinho que fica na memória.',
+'Aroma tropical e acidez viva, com um final delicado.',
+'O equilíbrio entre o doce da polpa e o frescor ácido do abacaxi.',
+'Dourada, perfumada e com a doçura da manga madura.',
+'Perfume de floresta e o contraste entre a polpa cremosa e a acidez do cupuaçu.',
+'Um rosa delicado com o aroma familiar da goiaba madura.',
+'Polpa clara, textura aveludada e um leve toque ácido.',
+'Um sabor que vai do doce ao adstringente, com o perfume inconfundível do caju.',
+'Frescor direto, com a acidez vibrante do limão.',
+'Leve e delicada, com a doçura fresca da melancia.']
+module.exports=names.map((name,i)=>({id:'n'+i,name,description:descriptions[i],category:[1,6,8].includes(i)?'Amazônicos':[0,10].includes(i)?'Cítricos':'Tropicais',color:'#'+('ffb348 ffca55 ff7867 ffdd62 e0ed76 f7af55 f6dfbd ffa598 c7ec98 ff955c bcef73 ff8181'.split(' ')[i]),image:'/'+['1ee','c7f','2bf'][i>>2]+'-'+i%4+'.webp',rank:i,active:false,options:[],ingredients:''}))

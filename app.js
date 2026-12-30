@@ -1,23 +1,94 @@
-'use strict';
-const $=s=>document.querySelector(s),money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
-let config={whatsapp:'',instagram:''},products=[],cart=[],slides=[],activeIndex=0,activeCategory='all',scrollTimer;
-const viewport=$('#flavor-viewport'),track=$('#flavor-track');
-function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
-function cartOpen(open){$('#cart-panel').classList.toggle('show',open);$('#cart-backdrop').classList.toggle('show',open);$('#cart-panel').setAttribute('aria-hidden',String(!open));document.body.classList.toggle('lock',open)}
-$('#open-cart').onclick=()=>cartOpen(true);$('#close-cart').onclick=()=>cartOpen(false);$('#cart-backdrop').onclick=()=>cartOpen(false);
-function add(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const row=cart.find(x=>String(x.id)===String(id));if(row)row.qty++;else cart.push({...p,qty:1});renderCart();toast(p.name+' adicionado à sacola')}
-function change(id,d){const row=cart.find(x=>String(x.id)===String(id));if(!row)return;row.qty+=d;if(row.qty<1)cart=cart.filter(x=>String(x.id)!==String(id));renderCart()}
-function renderCart(){const host=$('#cart-items');host.replaceChildren();if(!cart.length){const p=document.createElement('p');p.className='cart-empty';p.textContent='Sua sacola está esperando por você.';host.append(p)}else cart.forEach(p=>{const row=document.createElement('div');row.className='cart-row';const info=document.createElement('div'),name=document.createElement('h4'),price=document.createElement('small');name.textContent=p.name;price.textContent=money(Number(p.price));info.append(name,price);const qty=document.createElement('div');qty.className='qty';const minus=document.createElement('button'),plus=document.createElement('button'),count=document.createElement('b');minus.textContent='−';plus.textContent='+';count.textContent=p.qty;minus.setAttribute('aria-label','Diminuir quantidade');plus.setAttribute('aria-label','Aumentar quantidade');minus.onclick=()=>change(p.id,-1);plus.onclick=()=>change(p.id,1);qty.append(minus,count,plus);row.append(info,qty);host.append(row)});$('#cart-total').textContent=money(cart.reduce((s,p)=>s+Number(p.price)*p.qty,0));$('#cart-count').textContent=cart.reduce((s,p)=>s+p.qty,0)}
-function placeholder(){const d=document.createElement('div');d.className='photo-placeholder';const b=document.createElement('div');b.className='placeholder-bottle';const img=document.createElement('img');img.src='/assets/nativa-logo.webp';img.alt='Selo Nativa';b.append(img);d.append(b);return d}
-function buildSlide(p,i){const slide=document.createElement('article');slide.className='flavor-slide';slide.dataset.index=i;const photo=document.createElement('div');photo.className='flavor-photo';if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.name+' — produto Nativa na embalagem oficial';img.loading=i<2?'eager':'lazy';img.onerror=()=>{photo.replaceChildren(placeholder());const tag=document.createElement('span');tag.className='photo-tag';tag.textContent='FOTO DO PRODUTO EM ATUALIZAÇÃO';photo.append(tag)};photo.append(img)}else{photo.append(placeholder());const tag=document.createElement('span');tag.className='photo-tag';tag.textContent='FOTO REAL DESTE SABOR EM BREVE';photo.append(tag)}const copy=document.createElement('div');copy.className='flavor-copy';const kicker=document.createElement('span');kicker.className='flavor-kicker';kicker.textContent='NATIVA  /  '+String(i+1).padStart(2,'0');const h=document.createElement('h3');h.textContent=p.name;const sub=document.createElement('p');sub.className='subtitle';sub.textContent=p.subtitle||p.category||'Um sabor para descobrir';const desc=document.createElement('p');desc.className='description';desc.textContent=p.description||'Descubra este sabor Nativa. Consulte a equipe para mais detalhes.';const ingredients=document.createElement('div');ingredients.className='ingredient-row';(p.ingredients||[]).filter(Boolean).forEach(v=>{const chip=document.createElement('span');chip.className='ingredient';chip.textContent=v;ingredients.append(chip)});const purchase=document.createElement('div');purchase.className='flavor-purchase';const price=document.createElement('b');price.className='flavor-price';price.textContent=money(Number(p.price));const btn=document.createElement('button');btn.className='flavor-add';btn.textContent='ADICIONAR À SACOLA +';btn.onclick=()=>add(p.id);purchase.append(price,btn);copy.append(kicker,h,sub,desc,ingredients,purchase);slide.append(photo,copy);return slide}
-function renderProducts(){const list=activeCategory==='all'?products:products.filter(p=>p.category===activeCategory);slides=list;track.replaceChildren();if(!list.length){const empty=document.createElement('article');empty.className='flavor-empty';const left=document.createElement('div');left.className='empty-bottle';const img=document.createElement('img');img.src='/assets/nativa-logo.webp';img.alt='Nativa Sucos Naturais';left.append(img);const right=document.createElement('div');right.className='empty-copy';const kicker=document.createElement('span');kicker.className='eyebrow';kicker.textContent='A EXPERIÊNCIA NATIVA';const h=document.createElement('h3');h.innerHTML='Seu próximo<br><em>favorito está chegando.</em>';const p=document.createElement('p');p.textContent='Estamos preparando a vitrine com os sabores, as fotos e os detalhes oficiais da Nativa.';const a=document.createElement('a');a.className='text-link';a.href='/admin';a.textContent='ÁREA DA LOJA ↗';right.append(kicker,h,p,a);empty.append(left,right);track.append(empty);$('#flavor-tabs').replaceChildren();$('#slide-current').textContent='01';$('#slide-total').textContent='00';$('#progress-fill').style.width='0%';$('#flavor-prev').disabled=true;$('#flavor-next').disabled=true;return}list.forEach((p,i)=>track.append(buildSlide(p,i)));activeIndex=0;renderTabs();updateSlide(0)}
-function renderTabs(){const host=$('#flavor-tabs');host.replaceChildren();slides.forEach((p,i)=>{const b=document.createElement('button');b.className='flavor-tab'+(i===0?' active':'');b.textContent=p.name;b.onclick=()=>goTo(i);host.append(b)})}
-function updateSlide(i){if(!slides.length)return;activeIndex=Math.max(0,Math.min(i,slides.length-1));$('#slide-current').textContent=String(activeIndex+1).padStart(2,'0');$('#slide-total').textContent=String(slides.length).padStart(2,'0');$('#progress-fill').style.width=((activeIndex+1)/slides.length*100)+'%';$('#flavor-prev').disabled=activeIndex===0;$('#flavor-next').disabled=activeIndex===slides.length-1;$('#flavor-tabs').querySelectorAll('button').forEach((b,n)=>b.classList.toggle('active',n===activeIndex))}
-function goTo(i){const el=track.children[i];if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});updateSlide(i)}}
-$('#flavor-prev').onclick=()=>goTo(activeIndex-1);$('#flavor-next').onclick=()=>goTo(activeIndex+1);
-viewport.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(!slides.length)return;const w=track.children[0]?.getBoundingClientRect().width||viewport.clientWidth;const gap=parseFloat(getComputedStyle(track).gap)||0;updateSlide(Math.round(viewport.scrollLeft/(w+gap)))},70)},{passive:true});
-viewport.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();goTo(activeIndex+1)}if(e.key==='ArrowLeft'){e.preventDefault();goTo(activeIndex-1)}});
-function renderCategories(){const host=$('#flavor-tabs');const cats=['all',...new Set(products.map(p=>p.category).filter(Boolean))];if(cats.length<=2){host.replaceChildren();return}host.replaceChildren();cats.forEach(c=>{const b=document.createElement('button');b.className='flavor-tab'+(c===activeCategory?' active':'');b.textContent=c==='all'?'Todos':c;b.onclick=()=>{activeCategory=c;renderProducts()};host.append(b)})}
-async function load(){try{const r=await fetch('/api/config');if(r.ok)config={...config,...await r.json()}}catch{}try{const r=await fetch('/api/products');if(r.ok){const d=await r.json();products=Array.isArray(d)?d:[]}}catch{}renderProducts();if(config.whatsapp){$('#contact-whatsapp').onclick=()=>window.open('https://wa.me/'+config.whatsapp,'_blank','noopener')}else{$('#contact-whatsapp').onclick=()=>toast('WhatsApp da Nativa ainda não configurado.')}if(config.instagram){const a=document.createElement('a');a.href=config.instagram;a.target='_blank';a.rel='noopener'}}}
-$('#checkout').onclick=()=>{if(!cart.length){toast('Adicione um sabor à sua sacola.');return}if(!config.whatsapp){toast('WhatsApp da Nativa ainda não configurado.');return}const name=$('#customer-name').value.trim();if(!name){$('#customer-name').focus();toast('Informe seu nome para continuar.');return}const total=cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);const lines=cart.map(p=>'- '+p.qty+'x '+p.name+' — '+money(Number(p.price)*p.qty));const msg=['Olá, Nativa! Quero fazer um pedido.','','Cliente: '+name,...lines,'','Total: '+money(total),'Recebimento: '+$('#fulfillment').value,'Observações: '+($('#order-notes').value.trim()||'Nenhuma'),'','Aguardo confirmação da equipe.'].join('\n');window.open('https://wa.me/'+config.whatsapp+'?text='+encodeURIComponent(msg),'_blank','noopener')};
-$('#year').textContent=new Date().getFullYear();load();renderCart();
+const intro=$('#intro'),dialog=$('dialog'),bag=$('#bag'),stage=$('#stage')
+let timer,items=[],config={},index=0,cart=JSON.parse(localStorage.nativa||'[]'),draft={}
+function opening(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g'))return
+ sessionStorage.seen=1;intro.hidden=false
+ intro.querySelectorAll('i').forEach(x=>x.remove())
+ for(let i=0;i<48;i++){
+  const l=document.createElement('i')
+  l.style.cssText='--x:'+(Math.cos(i)*66)+'vw;--y:'+(Math.sin(i)*70)+'vh;animation-delay:'+(Math.random()+.5)+'s;scale:'+(i%3?.28:1)
+  intro.prepend(l)
+ }
+ clearTimeout(timer);timer=setTimeout(()=>intro.hidden=true,6250)
+}
+if(!sessionStorage.seen)opening()
+$('#intro button').onclick=()=>intro.hidden=true
+$('#brand').onclick=opening
+function save(){localStorage.nativa=JSON.stringify(cart);bag.querySelector('b').textContent=cart.reduce((a,x)=>a+x.qty,0)}
+function modal(title,body){
+ dialog.innerHTML='<div class="row">'+logo+'<button aria-label="Fechar" class="round">×</button></div><h2>'+title+'</h2>'+body
+ dialog.querySelector('button').onclick=()=>dialog.close()
+ if(!dialog.open)dialog.showModal()
+}
+function show(i){
+ if(!items.length)return
+ index=(i+items.length)%items.length
+ const p=items[index],art=$('#art'),old=art.lastElementChild
+ if(old){old.classList.add('old');setTimeout(()=>old.remove(),670)}
+ art.insertAdjacentHTML('beforeend',photo(p))
+ document.body.style.setProperty('--accent',p.color)
+ history.replaceState(null,'','#'+p.id)
+ $('#counter').textContent=String(index+1).padStart(2,'0')+' / '+items.length
+ $('progress').max=items.length;$('progress').value=index+1
+ const ready=p.active&&config.whatsapp&&(config.delivery||config.pickup)
+ $('article').innerHTML='<div><small>'+esc(p.category)+'　 /　 Nativa</small><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'+(p.active?'<details><summary>Ingredientes</summary>'+esc(p.ingredients)+'</details><select aria-label="Volume" id="volume">'+p.options.map((x,j)=>'<option value="'+j+'">'+esc(x.volume)+' · '+money(x.price)+'</option>').join('')+'</select>':'')+'<div class="row"><button class="primary" id="choose">'+(ready?'Adicionar à sacola　＋':'Explorar sabores　↗')+'</button><button class="round" aria-label="Compartilhar" id="share"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V2M6 8l6-6 6 6M4 12v9h16v-9"/></svg></button></div>'+(!ready?'<div style="margin-top:12px;font-size:13px">Pedidos indisponíveis'+(!p.active?' · Imagem ilustrativa':'')+'</div>':'')+'</div>'
+ $('#choose').onclick=ready?()=>{
+  const o=p.options[$('#volume').value],line=cart.find(x=>x.id===p.id&&x.volume===o.volume)
+  if(line)line.qty=Math.min(99,line.qty+1);else cart.push({...o,id:p.id,qty:1})
+  save();bag.animate([{scale:1.2},{scale:1}],350);basket()
+ }:catalog
+ $('#share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Nativa · '+p.name,url:location.href});else{await navigator.clipboard.writeText(location.href);alert('Link copiado')}}catch(e){if(e.name!=='AbortError')prompt('Copiar link',location.href)}}
+}
+function catalog(){
+ modal('Nossos sabores','<input id="search" type="search" placeholder="Buscar sabor" aria-label="Buscar sabor"><select aria-label="Categoria" id="category"><option value="">Todas as categorias</option>'+[...new Set(items.map(x=>x.category))].map(c=>'<option>'+esc(c)+'</option>').join('')+'</select><div id="list"></div>')
+ const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ function filter(){
+  $('#list').innerHTML=items.map((x,i)=>(!$('#category').value||x.category===$('#category').value)&&norm(x.name).includes(norm($('#search').value))?'<button data-i="'+i+'">'+photo(x)+esc(x.name)+(x.active?'':' · Prévia')+'</button>':'').join('')||'Nenhum sabor encontrado.'
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{dialog.close();show(+b.dataset.i);scrollTo(0,0)})
+ }
+ $('#search').oninput=$('#category').onchange=filter;filter()
+}
+function basket(){
+ if(!cart.length){modal('Sua sacola','<p>Escolha um sabor para começar.</p><button id="browse">Ver sabores</button>');$('#browse').onclick=catalog;return}
+ const subtotal=cart.reduce((a,x)=>a+x.qty*x.price,0)
+ modal('Sua sacola',cart.map((x,i)=>'<hr><strong>'+esc(items.find(p=>p.id===x.id)?.name||'Indisponível')+' · '+esc(x.volume)+'</strong><div class="row"><button data-minus="'+i+'">−</button>'+x.qty+'<button data-plus="'+i+'">+</button>'+money(x.qty*x.price)+'<button data-del="'+i+'">Remover</button></div>').join('')+'<hr><form id="checkout"><label>Nome<input name="name" required maxlength="80"></label><label>Telefone<input name="phone" required type="tel"></label><label>Modalidade<select name="mode">'+(config.pickup?'<option>Retirada</option>':'')+(config.delivery?'<option>Entrega</option>':'')+'</select></label><label id="address">Endereço<input name="address"></label><label>Observações<textarea name="notes" maxlength="300"></textarea></label><p id="total"></p><p>Usamos seus dados para atender o pedido. A loja confirma pelo WhatsApp.</p><button>Registrar e abrir WhatsApp</button></form>')
+ const f=$('#checkout')
+ for(const [k,v] of Object.entries(draft))f.elements[k].value=v
+ let total
+ function calc(){
+  const d=f.elements.mode.value==='Entrega',fee=d?config.fee:0
+  $('#address').hidden=!d;f.elements.address.required=d
+  total=subtotal+fee
+  $('#total').textContent='Subtotal '+money(subtotal)+' · Taxa '+money(fee)+' · Total '+money(total)+(subtotal<config.minimum?' · Mínimo '+money(config.minimum):'')
+  f.querySelector('button').disabled=subtotal<config.minimum||!f.elements.mode.value
+ }
+ f.oninput=()=>{draft=data(f);calc()};calc()
+ dialog.querySelectorAll('[data-minus],[data-plus],[data-del]').forEach(b=>b.onclick=()=>{
+  const [key,i]=Object.entries(b.dataset)[0],x=cart[i]
+  x.qty=key==='del'?0:Math.min(99,x.qty+(key==='minus'?-1:1));cart=cart.filter(x=>x.qty);save();basket()
+ })
+ f.onsubmit=async e=>{
+  e.preventDefault();f.querySelector('button').disabled=true
+  try{
+   const r=await api('order',{...data(f),items:cart,total})
+   cart=[];draft={};save()
+   modal('Pedido nº '+r.id,'<p>Recebido e aguardando confirmação. Envie a mensagem para a loja.</p><a rel="noreferrer" href="'+esc(r.url)+'">Abrir WhatsApp</a>')
+   location.assign(r.url)
+  }finally{calc()}
+ }
+}
+bag.onclick=basket;$('#menu').onclick=catalog;$('#next').onclick=()=>show(index+1);$('#prev').onclick=()=>show(index-1)
+let start,last=0
+stage.ontouchstart=e=>start=e.touches[0]
+stage.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],x=start.clientX-t.clientX;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(start.clientY-t.clientY))show(index+Math.sign(x))}
+stage.onwheel=e=>{if(Math.abs(e.deltaY)>28&&!e.ctrlKey&&Date.now()-last>750&&innerWidth>780&&e.target.closest('#art')){last=Date.now();show(index+Math.sign(e.deltaY))}}
+stage.onpointermove=e=>{if(e.pointerType==='mouse'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&$('#art .photo'))$('#art').lastElementChild.style.translate=(e.clientX/innerWidth-.5)*12+'px '+(e.clientY/innerHeight-.5)*10+'px'}
+document.onkeydown=e=>{if(!dialog.open&&e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))show(index+(e.key==='ArrowLeft'?-1:1))}
+api('shop').then(s=>{
+ items=s.products.sort((a,b)=>a.rank-b.rank);config=s.settings
+ if(!items.length)$('article').textContent='Coleção em atualização'
+ show(Math.max(0,items.findIndex(p=>'#'+p.id===location.hash)))
+ cart=cart.filter(x=>items.some(p=>p.active&&p.id===x.id&&p.options.some(o=>o.volume===x.volume&&o.price===x.price)));save()
+ $('footer').innerHTML=[config.message,config.address,config.hours].filter(Boolean).map(esc).join(' · ')+(config.whatsapp?' <a href="https://wa.me/'+config.whatsapp+'">WhatsApp</a>':'')+(config.instagram?' <a href="https://instagram.com/'+config.instagram+'">Instagram</a>':'')+'<span>Nativa Sucos Naturais · G Tech Innovation &amp; Solutions</span>'
+ api('visit').catch(()=>{})
+}).catch(e=>$('article').textContent=e.message)
