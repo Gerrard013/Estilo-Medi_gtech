@@ -192,12 +192,25 @@ async function handle(req,res){
  fs.createReadStream(path.join(ROOT,file)).pipe(res)
 }
 const server=http.createServer((req,res)=>handle(req,res).catch(e=>{if(!e.status)console.error('request failed',e.code||e.name);send(res,e.status||500,{error:e.status?e.message:'Serviço indisponível'})}))
+async function configureContacts(){
+ const whatsapp=process.env.NATIVA_WHATSAPP,instagram=process.env.NATIVA_INSTAGRAM
+ if(!/^55[0-9]{10,11}$/.test(whatsapp||'')||!/^[-a-zA-Z0-9_.]{1,30}$/.test(instagram||''))return
+ await pool.query(`
+  UPDATE ne_store SET data=jsonb_set(
+   jsonb_set(data,'{settings}',coalesce(data->'settings','{}'::jsonb) ||
+    jsonb_build_object('whatsapp',coalesce(nullif(data#>>'{settings,whatsapp}',''),$1::text),
+                       'instagram',coalesce(nullif(data#>>'{settings,instagram}',''),$2::text))),
+   '{contactSetupV1}','true'::jsonb)
+  WHERE slug='nativa' AND NOT (data ? 'contactSetupV1')
+ `,[whatsapp,instagram])
+}
 async function start(){
  if(!test){
   if(!pool)throw Error('DATABASE_URL obrigatória')
   pool.on('error',e=>console.error('pool',e.code))
   await pool.query(fs.readFileSync(path.join(ROOT,'001.sql'),'utf8'))
   await pool.query("INSERT INTO ne_store VALUES('nativa',$1) ON CONFLICT DO NOTHING",[initial('nativa')])
+  await configureContacts()
  }
  setInterval(()=>rate.clear(),900000).unref()
  server.listen(PORT,'0.0.0.0')
