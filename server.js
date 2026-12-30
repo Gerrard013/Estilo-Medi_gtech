@@ -119,8 +119,9 @@ async function api(req,action,b,db){
   detail=b.id+' '+b.status
  }else if(auth.role!=='admin')fail('Sem permissão',403)
  else if(action==='settings'){
-  const whatsapp=str(b.whatsapp).replace(/\D/g,''),instagram=str(b.instagram).replace(/^@/,'')
-  if(whatsapp&&!/^\d{10,15}$/.test(whatsapp)||instagram&&!/^[\w.]{1,30}$/.test(instagram))fail('Confira WhatsApp e Instagram')
+  let whatsapp=str(b.whatsapp).replace(/\D/g,''),instagram=str(b.instagram).replace(/^@/,'')
+  if(whatsapp.length===10||whatsapp.length===11)whatsapp='55'+whatsapp
+  if(whatsapp&&!/^55\d{10,11}$/.test(whatsapp)||instagram&&!/^[\w.]{1,30}$/.test(instagram))fail('Confira WhatsApp e Instagram')
   s.settings={whatsapp,instagram,address:str(b.address),hours:str(b.hours),message:str(b.message),pickup:!!b.pickup,delivery:!!b.delivery,minimum:amount(b.minimum),fee:amount(b.fee)}
  }else if(action==='product'){
   let p=s.products.find(x=>x.id===b.id)

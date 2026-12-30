@@ -17,6 +17,7 @@ test('catálogo, comercial, pedido, empresas, auditoria e permissões',async t=>
  await call('platform',{},a,403)
  const b={items:[{id:p.id,qty:2,price:500,volume:'teste'}],total:1100,mode:'Entrega',name:'Teste',phone:'00000000000',address:'Teste'}
  await call('settings',{delivery:true,fee:100,minimum:0,whatsapp:'00000000000'},a)
+ assert.equal((await call('shop')).settings.whatsapp,'5500000000000')
  await call('order',b,'',400)
  Object.assign(p,{active:true,ingredients:'teste',options:[{volume:'teste',price:500}]})
  await call('product',p,a)

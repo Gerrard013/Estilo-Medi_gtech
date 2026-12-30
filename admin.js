@@ -37,7 +37,8 @@ function business(){
  $('#refresh').onclick=load
  root.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>confirm('Alterar para '+b.textContent+'?')&&apply('status',{id:b.dataset.order,status:b.textContent}))
  if(role!=='admin')return
- $('#settings').onclick=()=>edit('Loja e entrega',field('whatsapp','WhatsApp com DDI e DDD',a.whatsapp)+field('instagram','Instagram sem link',a.instagram)+field('hours','Horários',a.hours)+field('address','Endereço',a.address)+field('message','Mensagem',a.message)+check('pickup','Permitir retirada ',a.pickup)+check('delivery','Permitir entrega ',a.delivery)+cash('fee','Taxa de entrega',a.fee)+cash('minimum','Pedido mínimo',a.minimum),d=>apply('settings',{...d,fee:cents(d.fee),minimum:cents(d.minimum)}))
+ if(!a.whatsapp){const note=document.createElement('p');note.textContent='Para mostrar o botão Chamar no WhatsApp em cada sabor, cadastre o número comercial em Loja e entrega.';$('#settings').parentNode.after(note)}
+ $('#settings').onclick=()=>edit('Loja e entrega',field('whatsapp','WhatsApp comercial com DDD (Brasil)',a.whatsapp)+field('instagram','Instagram sem link',a.instagram)+field('hours','Horários',a.hours)+field('address','Endereço',a.address)+field('message','Mensagem',a.message)+check('pickup','Permitir retirada ',a.pickup)+check('delivery','Permitir entrega ',a.delivery)+cash('fee','Taxa de entrega',a.fee)+cash('minimum','Pedido mínimo',a.minimum),d=>apply('settings',{...d,fee:cents(d.fee),minimum:cents(d.minimum)}))
  $('#create').onclick=()=>product({options:[],image:'/logo.webp',rank:p.length})
  root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>product(p[b.dataset.edit]))
  root.querySelectorAll('[data-archive]').forEach(b=>b.onclick=()=>confirm('Retirar da vitrine?')&&apply('product',{id:p[b.dataset.archive].id,archive:true}))

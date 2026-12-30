@@ -45,6 +45,11 @@ function modal(title,body){
  dialog.querySelector('button').onclick=()=>dialog.close()
  if(!dialog.open)dialog.showModal()
 }
+function contact(flavor=''){
+ if(!config.whatsapp)return ''
+ const message=flavor?'Olá, Nativa! Gostaria de saber se o suco de '+flavor+' está disponível. Quais são os volumes e preços?':'Olá, Nativa! Gostaria de saber mais sobre os sabores e como fazer um pedido.'
+ return '<a class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+config.whatsapp+'?text='+encodeURIComponent(message)+'"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21l1.4-5A9.5 9.5 0 1 1 8 19.8Z"/><path fill="currentColor" stroke="none" d="M8 6.8q-2 1.6-.5 4.5t5 4.7q3.9 1.7 4.8-1.3l.1-.9-3-1.5-1.4 1.5q-2.4-1.2-3.2-3.2l1.1-1.3-1.2-2.8z"/></svg>Chamar no WhatsApp</a>'
+}
 function show(i){
  if(!items.length)return
  index=(i+items.length)%items.length
@@ -56,7 +61,7 @@ function show(i){
  $('#counter').textContent=String(index+1).padStart(2,'0')+' / '+items.length
  $('progress').max=items.length;$('progress').value=index+1
  const ready=p.active&&config.whatsapp&&(config.delivery||config.pickup)
- $('article').innerHTML='<div><small>'+esc(p.category)+'　 /　 Nativa</small><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'+(p.active?'<details><summary>Ingredientes</summary>'+esc(p.ingredients)+'</details><select aria-label="Volume" id="volume">'+p.options.map((x,j)=>'<option value="'+j+'">'+esc(x.volume)+' · '+money(x.price)+'</option>').join('')+'</select>':'')+'<div class="row"><button class="primary" id="choose">'+(ready?'Adicionar à sacola　＋':'Explorar sabores　↗')+'</button><button class="round" aria-label="Compartilhar" id="share"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V2M6 8l6-6 6 6M4 12v9h16v-9"/></svg></button></div>'+(!ready?'<div style="margin-top:12px;font-size:13px">Pedidos indisponíveis'+(!p.active?' · Imagem ilustrativa':'')+'</div>':'')+'</div>'
+ $('article').innerHTML='<div><small>'+esc(p.category)+'　 /　 Nativa</small><h1>'+esc(p.name)+'</h1><p>'+esc(p.description)+'</p>'+(p.active?'<details><summary>Ingredientes</summary>'+esc(p.ingredients)+'</details><select aria-label="Volume" id="volume">'+p.options.map((x,j)=>'<option value="'+j+'">'+esc(x.volume)+' · '+money(x.price)+'</option>').join('')+'</select>':'')+'<div class="row"><button class="primary" id="choose">'+(ready?'Adicionar à sacola　＋':'Explorar sabores　↗')+'</button><button class="round" aria-label="Compartilhar" id="share"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V2M6 8l6-6 6 6M4 12v9h16v-9"/></svg></button></div>'+contact(p.name)+(!ready?'<div style="margin-top:12px;font-size:13px">' + (config.whatsapp?'Consulte a disponibilidade':'Pedidos indisponíveis')+(!p.active?' · Imagem ilustrativa':'')+'</div>':'')+'</div>'
  $('#choose').onclick=ready?()=>{
   const o=p.options[$('#volume').value],line=cart.find(x=>x.id===p.id&&x.volume===o.volume)
   if(line)line.qty=Math.min(99,line.qty+1);else cart.push({...o,id:p.id,qty:1})
@@ -74,9 +79,9 @@ function catalog(){
  $('#search').oninput=$('#category').onchange=filter;filter()
 }
 function basket(){
- if(!cart.length){modal('Sua sacola','<p>Escolha um sabor para começar.</p><button id="browse">Ver sabores</button>');$('#browse').onclick=catalog;return}
+ if(!cart.length){modal('Sua sacola','<p>Escolha um sabor para começar.</p>'+contact()+'<button id="browse">Ver sabores</button>');$('#browse').onclick=catalog;return}
  const subtotal=cart.reduce((a,x)=>a+x.qty*x.price,0)
- modal('Sua sacola',cart.map((x,i)=>'<hr><strong>'+esc(items.find(p=>p.id===x.id)?.name||'Indisponível')+' · '+esc(x.volume)+'</strong><div class="row"><button data-minus="'+i+'">−</button>'+x.qty+'<button data-plus="'+i+'">+</button>'+money(x.qty*x.price)+'<button data-del="'+i+'">Remover</button></div>').join('')+'<hr><form id="checkout"><label>Nome<input name="name" required maxlength="80"></label><label>Telefone<input name="phone" required type="tel"></label><label>Modalidade<select name="mode">'+(config.pickup?'<option>Retirada</option>':'')+(config.delivery?'<option>Entrega</option>':'')+'</select></label><label id="address">Endereço<input name="address"></label><label>Observações<textarea name="notes" maxlength="300"></textarea></label><p id="total"></p><p>Usamos seus dados para atender o pedido. A loja confirma pelo WhatsApp.</p><button>Registrar e abrir WhatsApp</button></form>')
+ modal('Sua sacola',cart.map((x,i)=>'<hr><strong>'+esc(items.find(p=>p.id===x.id)?.name||'Indisponível')+' · '+esc(x.volume)+'</strong><div class="row"><button data-minus="'+i+'">−</button>'+x.qty+'<button data-plus="'+i+'">+</button>'+money(x.qty*x.price)+'<button data-del="'+i+'">Remover</button></div>').join('')+'<hr><form id="checkout"><label>Nome<input name="name" required maxlength="80"></label><label>Telefone<input name="phone" required type="tel"></label><label>Modalidade<select name="mode">'+(config.pickup?'<option>Retirada</option>':'')+(config.delivery?'<option>Entrega</option>':'')+'</select></label><label id="address">Endereço<input name="address"></label><label>Observações<textarea name="notes" maxlength="300"></textarea></label><p id="total"></p><p>Usamos seus dados para atender o pedido. A loja confirma pelo WhatsApp.</p><button>Registrar e abrir WhatsApp</button></form>'+contact())
  const f=$('#checkout')
  for(const [k,v] of Object.entries(draft))f.elements[k].value=v
  let total
@@ -114,6 +119,6 @@ api('shop').then(s=>{
  if(!items.length)$('article').textContent='Coleção em atualização'
  show(Math.max(0,items.findIndex(p=>'#'+p.id===location.hash)))
  cart=cart.filter(x=>items.some(p=>p.active&&p.id===x.id&&p.options.some(o=>o.volume===x.volume&&o.price===x.price)));save()
- $('footer').innerHTML=[config.message,config.address,config.hours].filter(Boolean).map(esc).join(' · ')+(config.whatsapp?' <a href="https://wa.me/'+config.whatsapp+'">WhatsApp</a>':'')+(config.instagram?' <a href="https://instagram.com/'+config.instagram+'">Instagram</a>':'')+'<span>Nativa Sucos Naturais · G Tech Innovation &amp; Solutions</span>'
+ $('footer').innerHTML=[config.message,config.address,config.hours].filter(Boolean).map(esc).join(' · ')+contact()+(config.instagram?' <a href="https://instagram.com/'+config.instagram+'">Instagram</a>':'')+'<span>Nativa Sucos Naturais · G Tech Innovation &amp; Solutions</span>'
  api('visit').catch(()=>{})
 }).catch(e=>$('article').textContent=e.message)
